@@ -150,6 +150,14 @@
   .assistant li::marker { color: var(--fg3); }
   .assistant b { font-weight: 600; }
   .assistant .h { font-weight: 600; margin: 4px 0 6px; }
+  .assistant .tw { overflow-x: auto; margin: 0 0 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .assistant .tw:last-child { margin-bottom: 0; }
+  .assistant table { border-collapse: collapse; font-size: 12px; line-height: 1.45; min-width: 100%; }
+  .assistant th, .assistant td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid var(--line); min-width: 52px; overflow-wrap: anywhere; }
+  .assistant td code, .assistant th code { word-break: break-all; }
+  .assistant th { font-weight: 600; background: var(--bubble); }
+  .assistant tr:last-child td { border-bottom: 0; }
+  .assistant td + td, .assistant th + th { border-left: 1px solid var(--line); }
   .assistant code {
     font: 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bubble);
     padding: 1px 5px; border-radius: 5px; white-space: normal; word-break: normal; overflow-wrap: break-word;
@@ -201,6 +209,28 @@
   #miniDot { display: none; } #miniDot.new { display: block; background: var(--flower); } #miniDot.off { display: block; background: #ff3b30; }
   body.minimized > *:not(#mini):not(svg) { display: none !important; }
   body.minimized #mini { display: flex; }
+  #connPill { display: none; position: fixed; left: 50%; width: max-content; top: 44%; transform: translate(-50%, -50%); z-index: 20; flex-direction: column; align-items: center; gap: 12px; padding: 22px 26px 18px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); max-width: calc(100% - 48px); text-align: center; pointer-events: none; }
+  #connPill.on { display: flex; animation: connIn .3s ease-out; }
+  /* a little garden: stems grow up one after another, each flower is drawn on top, then all fade and regrow */
+  .gload { position: relative; width: 184px; height: 78px; }
+  .gload .gf { position: absolute; bottom: 0; }
+  .gload .stem { position: absolute; bottom: 0; left: 50%; overflow: visible; }
+  .gload .stem path { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: gstem 7s ease-out infinite; animation-delay: var(--d); }
+  .gload .head { position: absolute; left: 50%; transform: translate(-50%, -50%); }
+  .gload .head .flower { width: 100%; height: 100%; display: block; }
+  .gload .head .draw { animation: ghead 7s ease-in-out infinite; animation-delay: var(--d); stroke-dashoffset: 1; }
+  .gload .head .draw.ghost { animation-name: ghead2; }
+  .gload .head .dot { animation: gdot 7s ease-out infinite; animation-delay: var(--d); transform: scale(0); }
+  .gload .gf { animation: gfade 7s linear infinite; animation-delay: var(--d); }
+  .gload .stem path, .gload .head .draw, .gload .head .dot, .gload .gf { animation-fill-mode: both; }
+  @keyframes gstem { 0% { stroke-dashoffset: 1; opacity: 0; } 2% { opacity: 1; } 22%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+  @keyframes ghead { 0%, 18% { stroke-dashoffset: 1; opacity: 0; } 19% { opacity: 1; } 42%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+  @keyframes ghead2 { 0%, 22% { stroke-dashoffset: 1; opacity: 0; } 23% { opacity: .45; } 46%, 100% { stroke-dashoffset: 0; opacity: .45; } }
+  @keyframes gdot { 0%, 42% { transform: scale(0); } 48% { transform: scale(1.25); } 52%, 100% { transform: scale(1); } }
+  @keyframes gfade { 0%, 84% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  #connPill .shimmer { margin-top: 0; font-size: 12.5px; width: auto; white-space: pre-line; line-height: 1.5; }
+  @keyframes connIn { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  #connPill.on ~ #logs .empty, body.conn-off #logs .empty { visibility: hidden; }
   #foreignNote { display: none; margin: 0 10px 6px; padding: 8px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); color: var(--fg2); font-size: 12px; }
   #foreignNote.on { display: block; }
   #foreignNote b { color: var(--fg); font-weight: 600; }
@@ -232,7 +262,7 @@
   #obStatus .agents span { display: inline-flex; align-items: center; gap: 6px; }
   #obStatus .err { color: var(--danger); }
   #obStatus code { font: 11px ui-monospace, Menlo, monospace; background: var(--bubble); padding: 1px 5px; border-radius: 5px; }
-  /* ---------- drawer tabs: Chats / Skills / Memory */
+  /* ---------- drawer tabs: Errands / Guidance */
   .dseg { display: flex; margin: 2px 12px 6px; background: var(--bubble); border-radius: 10px; padding: 3px; }
   .dseg button { flex: 1; padding: 5px 0; border-radius: 8px; color: var(--fg2); font-weight: 500; font-size: 12.5px; }
   .dseg button.on { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
@@ -240,18 +270,7 @@
   .dpane.on { display: block; }
   .mgroup { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--fg3); padding: 12px 10px 4px; letter-spacing: .02em; text-transform: uppercase; }
   .mgroup .gt { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
-  .mgroup .gtag { text-transform: none; letter-spacing: 0; font-size: 10.5px; color: var(--fg2); background: var(--bubble); border-radius: 6px; padding: 1px 6px; }
-  .mgroup .add { color: var(--flower); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 12px; }
   .mfile { padding: 0 10px 2px; color: var(--fg2); font-size: 11.5px; }
-  .mitem { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; border-radius: 10px; line-height: 1.45; }
-  .mitem:hover { background: var(--surface); box-shadow: var(--shadow); }
-  .mitem .bul { width: 6px; height: 6px; border-radius: 50%; background: var(--flower); margin-top: 7px; flex: none; }
-  .mitem .tx { flex: 1; min-width: 0; outline: none; word-break: break-word; }
-  .mitem .src { display: block; color: var(--fg3); font-size: 11px; }
-  .mitem .acts { display: none; gap: 2px; flex: none; }
-  .mitem:hover .acts { display: flex; }
-  .mitem .acts button { width: 22px; height: 22px; border-radius: 6px; color: var(--fg3); display: grid; place-items: center; }
-  .mitem .acts button:hover { background: var(--bg); color: var(--fg); }
   .mempty { color: var(--fg3); font-size: 12px; padding: 4px 10px; }
   .madd { display: flex; gap: 6px; padding: 4px 8px; }
   .madd input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; background: var(--surface); color: var(--fg); outline: none; }
@@ -277,16 +296,6 @@
   .memchip button.no { color: var(--fg3); font-weight: 500; }
   .memnote { color: var(--fg3); font-size: 11.5px; align-self: flex-start; cursor: pointer; }
   /* ---------- skills pane + add sheet */
-  .sitem { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; }
-  .sitem:hover { background: var(--surface); box-shadow: var(--shadow); }
-  .sitem .si { width: 26px; height: 26px; border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; flex: none; font-size: 12px; color: var(--fg2); }
-  .sitem .sb { flex: 1; min-width: 0; }
-  .sitem .sn { font-weight: 600; }
-  .sitem .sd { color: var(--fg2); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-  .sitem .lbl { color: var(--fg3); font-size: 11px; flex: none; padding-top: 2px; }
-  .sitem .del { display: none; color: var(--fg3); width: 22px; height: 22px; border-radius: 6px; flex: none; }
-  .sitem:hover .del { display: grid; place-items: center; }
-  .sitem .del:hover { background: var(--bg); color: var(--danger); }
   .tgl { width: 30px; height: 18px; border-radius: 9px; background: #cfcfcf; position: relative; flex: none; margin-top: 2px; }
   .tgl::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
   .tgl.on { background: var(--flower); }
@@ -302,13 +311,6 @@
   .mempty.err { color: var(--danger); }
   .mmove { margin: 6px 2px; padding: 9px 10px; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); font-size: 12px; color: var(--fg2); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
   .mmove button { color: var(--flower); font-weight: 600; font-size: 12px; }
-  .etile { display: flex; gap: 10px; align-items: center; width: calc(100% - 4px); margin: 2px 2px 4px; padding: 9px 10px; border-radius: 10px; border: 1.5px dashed var(--line2, #d6d6da); text-align: left; }
-  .etile:hover { border-color: var(--flower); background: var(--surface); }
-  .etile .ei { width: 26px; height: 26px; border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; flex: none; color: var(--flower); font-weight: 600; }
-  .etile .eb { display: flex; flex-direction: column; min-width: 0; }
-  .etile .et { font-weight: 600; color: var(--fg); }
-  .etile .es { color: var(--fg2); font-size: 12px; line-height: 1.4; }
-  html.figma-dark .etile { border-color: #4a4a4a; }
   #skillSheet .sub { color: var(--fg2); font-size: 12px; margin-bottom: 12px; }
   #skDrop { border: 1.5px dashed #c9cdf7; background: #f5f6ff; border-radius: 12px; padding: 16px; text-align: center; color: var(--fg2); cursor: pointer; }
   html.figma-dark #skDrop { background: #262842; border-color: #4a4f8a; }
@@ -365,6 +367,40 @@
   #gardenBar { display: none; align-items: center; gap: 10px; padding: 10px 14px 12px; border-top: 1px solid var(--line); }
   #history.tab-chats #gardenBar { display: flex; }
   #gardenBar .gl { font-size: 12px; color: var(--fg2); flex: 1; }
+  #accessBar { display: none; align-items: center; gap: 8px; padding: 10px 14px 4px; border-top: 1px solid var(--line); }
+  #history.tab-chats #accessBar { display: flex; }
+  #history.tab-chats #accessBar + #gardenBar { border-top: 0; padding-top: 6px; }
+  #accessBar .gl { font-size: 12px; color: var(--fg2); flex: 1; }
+  #accessState { font-size: 12px; color: var(--fg2); display: flex; align-items: center; gap: 6px; }
+  #accessState i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); display: inline-block; }
+  #accessState.active i { background: #34a853; }
+  #accessState.expired i, #accessState.invalid i { background: var(--danger); }
+  #accessBtn, #accessChip b { color: var(--flower); font-weight: 600; font-size: 12px; cursor: pointer; }
+  #accessChip { display: none; margin: 0 10px 6px; align-self: flex-start; align-items: center; gap: 6px; background: #fff4e5; color: #8a5300; border-radius: 12px; padding: 5px 6px 5px 10px; font-size: 12px; width: fit-content; }
+  #accessChip.on { display: flex; }
+  #accessChip b { color: inherit; text-decoration: underline; }
+  #accessChip .x { color: inherit; opacity: .6; width: 18px; height: 18px; border-radius: 6px; font-size: 13px; line-height: 18px; }
+  html.figma-dark #accessChip { background: #3d2e12; color: #f2c46b; }
+  #accessWrap { position: fixed; inset: 0; z-index: 46; background: rgba(0,0,0,.18); display: none; }
+  #accessWrap.on { display: block; }
+  #accessSheet { position: absolute; left: 10px; right: 10px; bottom: 10px; background: var(--surface); border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.18); padding: 16px; max-height: calc(100% - 20px); overflow-y: auto; }
+  #accessSheet h3 { margin: 0 0 4px; font-size: 14px; }
+  #accessSheet .sub { color: var(--fg2); font-size: 12px; margin-bottom: 12px; line-height: 1.45; }
+  #accessSheet ol { margin: 0 0 12px; padding-left: 18px; font-size: 12px; color: var(--fg2); line-height: 1.5; }
+  #accessSheet ol b { color: var(--fg); font-weight: 600; }
+  #accessSheet ol a { color: var(--flower); font-weight: 600; cursor: pointer; text-decoration: none; }
+  #accessTok { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px; font: 12px ui-monospace, Menlo, monospace; background: var(--bg); color: var(--fg); outline: none; }
+  #accessTok:focus { border-color: var(--flower); }
+  #accessMsg { font-size: 12px; margin-top: 8px; color: var(--fg2); white-space: pre-wrap; }
+  #accessMsg:empty { display: none; }
+  #accessMsg.ok { color: #1e8e3e; }
+  #accessMsg.err { color: var(--danger); }
+  #accessSheet .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  #accessSheet .row button { padding: 7px 14px; border-radius: 16px; font-weight: 600; }
+  #accessRemove { margin-right: auto; color: var(--danger); padding-left: 0 !important; }
+  #accessCancel { background: var(--bubble); }
+  #accessSave { background: var(--fg); color: var(--bg); }
+  #accessSave:disabled { opacity: .4; cursor: default; }
   #gswatches { display: flex; gap: 6px; align-items: center; }
   #gswatches button { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); flex: none; }
   #gswatches button.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--fg2); }
@@ -464,6 +500,179 @@
   }
   #grip svg { width: 14px; height: 14px; display: block; }
   #grip:hover { color: var(--fg2); }
+  /* ---------- Guidance tab: team rules, then skills & memory */
+  .grow { display: flex; gap: 9px; align-items: flex-start; padding: 7px 10px; border-radius: 10px; width: 100%; text-align: left; position: relative; }
+  .grow.click { cursor: pointer; }
+  .grow:hover, .grow.hover { background: var(--surface); box-shadow: var(--shadow); }
+  .grow.flash { box-shadow: 0 0 0 1.5px var(--flower); background: var(--surface); transition: box-shadow .3s; }
+  .grow .gk { width: 22px; height: 22px; border-radius: 7px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; flex: none; font-size: 11px; color: var(--fg2); margin-top: 1px; }
+  .grow .gk.note { color: var(--flower); font-size: 8px; }
+  .grow .gb { flex: 1; min-width: 0; }
+  .grow .gn { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12.5px; min-width: 0; }
+  .grow .gn .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .grow .gn .mono { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .grow .gn .pend { width: 6px; height: 6px; border-radius: 50%; background: #e39a2f; flex: none; }
+  .grow .gn .drf { font-size: 10.5px; font-weight: 500; color: var(--flower); flex: none; }
+  .grow .gd { display: block; color: var(--fg2); font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grow .gtx { display: block; font-size: 12.5px; line-height: 1.45; color: var(--fg); word-break: break-word; outline: none; }
+  .grow .gtx[contenteditable="true"] { background: var(--bg); border-radius: 6px; box-shadow: 0 0 0 1.5px var(--flower); padding: 1px 4px; margin: -1px -4px; }
+  .grow .gsrc { display: block; color: var(--fg3); font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grow .gtb { display: flex; align-items: center; gap: 5px; margin-top: 2px; min-width: 0; }
+  .grow .gs { flex: none; display: flex; align-items: center; gap: 2px; margin-top: 2px; }
+  .grow.isoff .gn, .grow.isoff .gd { opacity: .55; }
+  .grow .acts { display: none; gap: 2px; }
+  .grow:hover .acts, .grow.hover .acts { display: flex; }
+  .grow .acts button { width: 22px; height: 22px; border-radius: 6px; color: var(--fg3); display: grid; place-items: center; font-size: 12px; }
+  .grow .acts button:hover { background: var(--bg); color: var(--fg); }
+  .grow .tgl { margin-top: 0; margin-left: 4px; }
+  .gfold { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 6px 10px; margin-top: 8px; border-radius: 10px; color: var(--fg2); font-size: 12px; }
+  .gfold:hover { background: var(--surface); }
+  .gfold .chev { width: 12px; height: 12px; color: var(--fg3); flex: none; }
+  /* Guidance list: borderless type icons, actions and details on hover */
+  .mgroup { padding: 14px 10px 3px; }
+  .mgroup .gt { gap: 3px; }
+  .mgroup .info { width: 16px; height: 16px; display: grid; place-items: center; color: var(--fg3); opacity: .65; cursor: help; border-radius: 50%; }
+  .mgroup .info svg, .mgroup .lock svg { width: 12px; height: 12px; display: block; }
+  .mgroup .info:hover { opacity: 1; }
+  .mgroup .lock { color: var(--fg3); }
+  .mgroup .info.on { opacity: 1; color: var(--fg); }
+  /* ⓘ explanation: a dark bubble floating over the list, arrow pointing at the ⓘ (hover, or click to pin) */
+  #gtip { --tipbg: #1c1c1e; position: fixed; z-index: 60; width: 248px; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+    background: var(--tipbg); color: #fff; font-size: 13px; line-height: 1.45; letter-spacing: -.003em;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22); pointer-events: auto; opacity: 0; transform: translateY(-2px); transition: opacity .12s, transform .12s; }
+  #gtip.up { transform: translateY(2px); }
+  #gtip.show { opacity: 1; transform: none; }
+  #gtip[hidden] { display: none; }
+  #gtip::before { content: ""; position: absolute; left: calc(var(--ax, 50%) - 8px); top: -7px; width: 16px; height: 8px;
+    background: var(--tipbg); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  #gtip.up::before { top: auto; bottom: -7px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  #gtip p { margin: 0; }
+  #gtip p + p { margin-top: 8px; }
+  #gtip .shr { display: inline-grid; vertical-align: -2px; color: rgba(255,255,255,.8); margin-right: 2px; }
+  #gtip .shr svg { width: 14px; height: 14px; }
+  html.figma-dark #gtip { --tipbg: #48484c; box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+  .grow { padding: 6px 10px; gap: 10px; align-items: flex-start; }
+  .grow:hover, .grow.hover { background: color-mix(in srgb, var(--fg) 5%, transparent); box-shadow: none; }
+  .grow .gk { width: 16px; height: 18px; background: none; box-shadow: none; border-radius: 0; color: var(--fg3); margin-top: 0; }
+  .grow .gk svg { width: 15px; height: 15px; display: block; }
+  .grow .gk.k-skill { color: var(--flower); }
+  .grow .gk.k-note { color: #c9962a; }
+  .grow .gn { font-weight: 500; font-size: 13px; line-height: 18px; }
+  .grow .gd { color: var(--fg3); }
+  .grow .gtx { font-size: 13px; line-height: 18px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .grow.open .gtx, .grow .gtx[contenteditable="true"] { display: block; -webkit-line-clamp: unset; }
+  .grow .gtb { display: none !important; }
+  .grow.has-meta:hover .gtb, .grow.has-meta.hover .gtb, .grow.has-meta.open .gtb { display: flex !important; }
+  .grow .gs { margin-top: 1px; }
+  .grow .chev2 { width: 12px; height: 18px; color: var(--fg3); opacity: 0; display: grid; place-items: center; }
+  .grow .chev2 svg { width: 12px; height: 12px; }
+  .grow:hover .chev2, .grow.hover .chev2 { opacity: 1; }
+  .grow:hover .acts + .chev2, .grow.hover .acts + .chev2 { display: none; }
+  .grow .tgl.dis { opacity: .45; pointer-events: none; }
+  .gfold { text-transform: uppercase; letter-spacing: .02em; font-size: 11px; color: var(--fg3); padding: 14px 10px 6px; margin-top: 0; }
+  .gfold .n { text-transform: none; letter-spacing: 0; margin-left: -3px; }
+  .gfold .chev { order: 3; }
+  .gfold:hover { background: none; color: var(--fg2); }
+  #gAddMenu { position: absolute; right: 10px; z-index: 40; width: 236px; padding: 5px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.14); }
+  #gAddMenu .gm { display: flex; align-items: center; gap: 9px; padding: 6px 7px; border-radius: 8px; }
+  #gAddMenu .gm .gk { width: 16px; display: grid; place-items: center; color: var(--fg3); flex: none; }
+  #gAddMenu .gm .gk svg { width: 15px; height: 15px; }
+  #gAddMenu .gm .gk.k-skill { color: var(--flower); } #gAddMenu .gm .gk.k-note { color: #c9962a; }
+  #gAddMenu .gm b { flex: 1; font-weight: 500; font-size: 12.5px; }
+  #gAddMenu .gm button { font-size: 11.5px; color: var(--fg2); padding: 3px 8px; border-radius: 7px; background: var(--bubble); }
+  #gAddMenu .gm button:hover { background: var(--flower); color: #fff; }
+  #gAddMenu .gm button:disabled { opacity: .4; pointer-events: none; }
+  /* two sections: Team rules, then Skills & memory (built-in folded at the bottom) */
+  .mgroup.sec { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--fg); padding: 12px 10px 2px; }
+  .mgroup.sec .n { font-weight: 400; color: var(--fg3); margin-left: 3px; }
+  .mgroup.sec2 { margin-top: 14px; }
+  .gfold { padding: 8px 10px 4px; font-size: 10.5px; }
+  .gfold.open .chev { transform: rotate(90deg); }
+  #gAddMenu .gm.one { cursor: pointer; } #gAddMenu .gm.one:hover { background: var(--bubble); }
+  /* one flat Skills & memory list: where each item lives shows on hover; shared ones get a small marker */
+  .grow .gtb { flex-direction: column; align-items: flex-start; gap: 0; }
+  .grow .gtb .gscope { color: var(--fg2); font-size: 11px; line-height: 1.45; }
+  .grow .gtb .gsrc { max-width: 100%; }
+  .grow .shr { display: inline-grid; color: var(--fg3); width: 14px; height: 18px; place-items: center; }
+  .grow .shr svg { width: 13px; height: 13px; }
+  /* the rules folder, pinned to the drawer bottom like #accessBar */
+  .srcbar { flex-direction: column; gap: 2px; padding: 10px 14px 12px; border-top: 1px solid var(--line); }
+  #gSrc { display: none; }
+  #history.tab-guidance #gSrc.on { display: flex; }
+  .srcbar .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .srcbar .gl { font-size: 12px; color: var(--fg2); flex: none; }
+  .srcbar .st { font-size: 12px; color: var(--fg2); display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; text-align: right; }
+  .srcbar .st i { width: 7px; height: 7px; border-radius: 50%; background: #e39a2f; display: inline-block; flex: none; }
+  .srcbar .st.ok i { background: #34a853; }
+  .srcbar .st.git i { background: var(--flower); }
+  .srcbar .path { font: 11px ui-monospace, Menlo, monospace; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
+  .srcbar .l1.long { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .srcbar .l1.long .st { margin-left: 0; text-align: left; }
+  .srcbar .sd { font-size: 11px; color: var(--fg3); line-height: 1.4; }
+  /* shared editor (team rules, skills): the drawer widens to the full panel */
+  #gEditor { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  #history.editing { width: 100%; border-radius: 0; box-shadow: none; }
+  #history.editing > :not(#gEditor) { display: none !important; }
+  #history.editing #gEditor { display: flex; }
+  .edhead { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 10px; }
+  .edhead .icon-btn { flex: none; }
+  .edhead .et { flex: 1; min-width: 0; }
+  .edhead .en { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .edhead .ek { font-size: 11px; color: var(--fg3); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .edhead .dirty { font-size: 11.5px; color: var(--fg2); display: inline-flex; align-items: center; gap: 5px; flex: none; }
+  .edhead .dirty i { width: 6px; height: 6px; border-radius: 50%; background: var(--flower); display: inline-block; }
+  .edsave { flex: none; padding: 5px 13px; border-radius: 14px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 12px; }
+  .edsave:disabled { opacity: .35; cursor: default; }
+  #edBanner { display: none; align-items: center; gap: 10px; margin: 0 10px 6px; padding: 7px 10px; border-radius: 10px; background: #fdf1dc; color: #7a4a00; font-size: 12px; }
+  #edBanner.on { display: flex; }
+  #edBanner span { flex: 1; }
+  #edBanner button { font-weight: 600; font-size: 12px; color: var(--flower); }
+  html.figma-dark #edBanner { background: rgba(227,154,47,.16); color: #f2c27d; }
+  .edwrap { flex: 1; min-height: 0; display: flex; padding: 0 10px; }
+  .edtext { flex: 1; width: 100%; resize: none; border: 0; outline: none; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow);
+    padding: 10px 11px; font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); max-height: none; min-height: 0; }
+  .edfoot { display: flex; align-items: center; gap: 8px; padding: 8px 14px 12px; font-size: 11.5px; color: var(--fg3); }
+  .edfoot .sp { flex: 1; }
+  .edfoot kbd { font: 10.5px ui-monospace, Menlo, monospace; background: var(--bubble); border-radius: 4px; padding: 0 4px; color: var(--fg2); }
+  #edMsg button { font-size: 11.5px; font-weight: 600; color: var(--flower); }
+  /* proposal card in the transcript (same frame as .askcard); after Apply it collapses to one line with Undo */
+  .gcard { display: flex; flex-direction: column; align-self: stretch; max-width: 100%; }
+  .gcard .gerr { color: var(--danger); font-size: 11.5px; margin-top: 4px; }
+  .rulecard { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 11px 12px 12px; max-width: 100%; white-space: normal; }
+  .rulecard .rh { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg2); min-width: 0; }
+  .rulecard .rh > span { white-space: nowrap; }
+  .rulecard .rh .ri { width: 20px; height: 20px; border-radius: 6px; background: var(--bg); display: grid; place-items: center; font-size: 11px; color: var(--flower); flex: none; }
+  .rulecard .rh .ri.note { font-size: 8px; }
+  .rulecard .rh .fn { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); background: var(--bg); border-radius: 6px; padding: 1px 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .rulecard .rh .sc { margin-left: auto; font-size: 10.5px; color: var(--fg3); background: var(--bg); border-radius: 6px; padding: 1px 6px; flex: none; }
+  .rulecard .rs { font-weight: 600; margin: 7px 0 8px; line-height: 1.45; }
+  .diff { border-radius: 9px; background: var(--bg); max-height: 260px; overflow: auto; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .diff .hunk { color: var(--fg3); padding: 4px 8px 2px; font-size: 10.5px; }
+  .diff .ln { display: flex; gap: 6px; padding: 1px 8px; word-break: break-word; }
+  .diff .ln .g { flex: none; width: 8px; color: var(--fg3); user-select: none; }
+  .diff .ln span:last-child { white-space: pre-wrap; min-width: 0; }
+  .diff .ln.del { background: #fdecea; color: #8a1c14; }
+  .diff .ln.del .g { color: #c5221f; }
+  .diff .ln.add { background: #e6f4ea; color: #0d5323; }
+  .diff .ln.add .g { color: #188038; }
+  .diff .ln.ctx { color: var(--fg2); }
+  .diff .ln del, .diff .ln ins { text-decoration: none; border-radius: 3px; padding: 0 1px; }
+  .diff .ln del { background: #f7c6c1; }
+  .diff .ln ins { background: #b9e2c5; }
+  html.figma-dark .diff .ln.del { background: rgba(234,67,53,.16); color: #f6aea9; }
+  html.figma-dark .diff .ln.add { background: rgba(52,168,83,.16); color: #a8dab5; }
+  html.figma-dark .diff .ln del { background: rgba(234,67,53,.35); }
+  html.figma-dark .diff .ln ins { background: rgba(52,168,83,.35); }
+  .diff .more { display: block; color: var(--fg3); font-size: 10.5px; padding: 3px 8px 5px; }
+  .rulecard .rf { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .rulecard .rf .note { flex: 1; color: var(--fg3); font-size: 11.5px; line-height: 1.35; }
+  .rulecard .rf .no { padding: 6px 11px; border-radius: 14px; background: var(--bubble); font-weight: 600; font-size: 12px; color: var(--fg); flex: none; }
+  .rulecard .rf .go { padding: 6px 13px; border-radius: 14px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 12px; flex: none; }
+  .rulecard .rf button:disabled { opacity: .4; cursor: default; }
+  .rulenote { align-self: flex-start; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; color: var(--fg3); }
+  .rulenote .fn { font: 11px ui-monospace, Menlo, monospace; color: var(--fg2); }
+  .rulenote button { font-size: 11.5px; font-weight: 600; color: var(--flower); }
+  .rulenote .ok { color: #1e8e3e; }
 </style>
 </head>
 <body>
@@ -505,14 +714,18 @@
   <div id="scrim"></div>
   <div id="history" class="tab-chats">
     <div class="hhead"><button class="icon-btn" id="historyBack" title="Back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button><b>Errands</b><span style="flex:1"></span><button class="icon-btn" id="newFromList" title="New errand"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div>
-    <div class="dseg" id="dseg"><button data-t="chats" class="on">Errands</button><button data-t="skills">Skills</button><button data-t="memory">Memory</button></div>
+    <div class="dseg" id="dseg"><button data-t="chats" class="on">Errands</button><button data-t="guidance">Guidance</button></div>
     <div id="hlist" class="dpane on"></div>
+    <div id="accessBar"><span class="gl">Figma access</span><span id="accessState"><i></i><span id="accessLabel">Checking…</span></span><button type="button" id="accessBtn">Change</button></div>
     <div id="gardenBar"><span class="gl">Garden hues</span><div id="gswatches"></div></div>
-    <div id="skillsPane" class="dpane"></div>
-    <div id="memoryPane" class="dpane"></div>
+    <div id="guidancePane" class="dpane"></div>
+    <div id="gSrc" class="srcbar"></div>
+    <div id="gEditor"><div class="edhead"><button class="icon-btn" id="edBack" title="Back · keeps your draft"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button><span class="et"><span class="en" id="edName"></span><span class="ek" id="edKind"></span></span><span class="dirty" id="edDirty"><i></i>Edited</span><button class="edsave" id="edSave" disabled>Save</button></div><div id="edBanner"></div><div class="edwrap"><textarea class="edtext" id="edText" spellcheck="false"></textarea></div><div class="edfoot"><span id="edMsg"></span><span class="sp"></span><span id="edHint"><kbd>⌘S</kbd> to save</span></div></div>
   </div>
   <div id="logs"></div>
 
+  <div id="connPill"><span id="connFlower"></span><span id="connText" class="shimmer">Connecting to bridge…</span></div>
+  <div id="accessChip"><span id="accessChipText">⚠ Figma access expired</span> · <b id="accessChipBtn">Update</b><button type="button" class="x" id="accessChipX" title="Dismiss">×</button></div>
   <div id="foreignNote"></div>
   <form id="composer" class="multi">
     <div id="chips"></div>
@@ -541,6 +754,18 @@
   <div id="skPrev"><span class="si" style="width:26px;height:26px;border-radius:8px;box-shadow:var(--shadow);display:grid;place-items:center">✎</span><div><div class="sn" id="skPrevName" style="font-weight:600"></div><div id="skPrevDesc" style="color:var(--fg2);font-size:12px"></div></div></div>
   <div id="skErr"></div>
   <div class="row"><button type="button" id="skCancel">Cancel</button><button type="button" id="skAdd" disabled>Add</button></div>
+</div></div>
+<div id="accessWrap"><div id="accessSheet">
+  <h3>Figma access</h3>
+  <div class="sub">Lets Pollie read comments and look at other files (read-only). Saved only on this Mac.</div>
+  <ol>
+    <li><a id="accessOpen">Open Figma settings ↗</a> → Security → <b>Personal access tokens</b></li>
+    <li>Generate one with <b>File content: Read</b> and <b>Comments: Read</b></li>
+    <li>Paste it here</li>
+  </ol>
+  <input type="password" id="accessTok" placeholder="figd_…" autocomplete="off" spellcheck="false">
+  <div id="accessMsg"></div>
+  <div class="row"><button type="button" id="accessRemove">Remove</button><button type="button" id="accessCancel">Cancel</button><button type="button" id="accessSave" disabled>Save</button></div>
 </div></div>
 <div id="onboard">
   <div class="ob-flower" id="obFlower"></div>
@@ -598,12 +823,34 @@
          .replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, "$1");
     return s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return "<code>" + codes[+i] + "</code>"; });
   }
+  function mdCells(line) {
+    var s = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+    return s.replace(/\\\|/g, "\u0001").split("|").map(function (c) { return c.trim().replace(/\u0001/g, "|"); });
+  }
+  var TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
   function mdToHtml(src) {
     var out = [], list = null, para = [];
     function flushPara() { if (para.length) { out.push("<p>" + para.join("<br>") + "</p>"); para = []; } }
     function closeList() { if (list) { out.push("</" + list + ">"); list = null; } }
-    (src || "").replace(/\r/g, "").split("\n").forEach(function (line) {
+    var lines = (src || "").replace(/\r/g, "").split("\n"), skip = 0;
+    lines.forEach(function (line, i) {
       var m;
+      if (skip) { skip--; return; }
+      // | a | b |  followed by  |---|---|  → table
+      if (/\|/.test(line) && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1]) && /\|/.test(lines[i + 1])) {
+        flushPara(); closeList();
+        var head = mdCells(line), n = head.length, rows = [], j = i + 2;
+        while (j < lines.length && /\|/.test(lines[j]) && !/^\s*$/.test(lines[j])) { rows.push(mdCells(lines[j])); j++; }
+        skip = j - i - 1;
+        var h = '<div class="tw"><table><thead><tr>' + head.map(function (c) { return "<th>" + mdInline(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
+        rows.forEach(function (r) {
+          h += "<tr>";
+          for (var k = 0; k < n; k++) h += "<td>" + mdInline(r[k] || "") + "</td>";
+          h += "</tr>";
+        });
+        out.push(h + "</tbody></table></div>");
+        return;
+      }
       if (/^\s*$/.test(line)) { flushPara(); closeList(); return; }
       if ((m = line.match(/^\s*[-*•]\s+(.*)$/)) || (m = line.match(/^\s*\d+[.)]\s+(.*)$/))) {
         var kind = /^\s*\d/.test(line) ? "ol" : "ul";
@@ -769,6 +1016,35 @@
   var CHEVRON = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2 6.5 5 3.5 8"/></svg>';
 
   function isForeign(t) { return !!(t && t.file && fileName && t.file !== fileName); }
+  // offline: a small drawing flower + "Connecting to bridge…" above the composer while we retry
+  var offlineSince = 0, connTimer = null;
+  function gardenLoader() {
+    // x (px from left), stem height, head size, colour, petals, seed, lean
+    var C = ["#5f6ff0", "#e0789a", "#3fa37a", "#e39a2f", "#8c6be8", "#3a9fd6", "#d9694a"];
+    var F = [[14, 26, 20, 1, 5, 11, -4], [40, 46, 26, 0, 6, 23, 3], [66, 20, 17, 3, 5, 5, -2], [92, 54, 28, 4, 7, 41, -3],
+             [120, 32, 21, 2, 5, 17, 4], [146, 48, 25, 6, 6, 29, -2], [170, 22, 18, 5, 5, 37, 3]];
+    var order = [3, 1, 5, 0, 4, 2, 6];  // tallest first, then the rest fill in
+    return '<div class="gload">' + F.map(function (f, i) {
+      var d = (order.indexOf(i) * 0.55).toFixed(2) + "s", h = f[1], lean = f[6];
+      var stem = '<svg class="stem" width="2" height="' + h + '" style="margin-left:-1px"><path pathLength="1" d="M1 ' + h +
+        ' C' + (1 + lean) + ' ' + (h * .6).toFixed(1) + ' ' + (1 - lean) + ' ' + (h * .35).toFixed(1) + ' ' + (1 + lean * .6).toFixed(1) +
+        ' 0" fill="none" stroke="#8fbf9f" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      var head = '<div class="head" style="width:' + f[2] + 'px;height:' + f[2] + 'px;bottom:' + h + 'px;margin-left:' + (lean * .6).toFixed(1) +
+        'px;transform:translate(-50%,50%);color:' + C[f[3]] + '">' + sketchFlower(null, f[4], f[5]).replace('class="flower"', 'class="flower" style="color:inherit"') + '</div>';
+      return '<div class="gf" style="left:' + f[0] + 'px;--d:' + d + '">' + stem + head + '</div>';
+    }).join("") + '</div>';
+  }
+  function paintConn() {
+    var pill = $("connPill");
+    if (connected) { offlineSince = 0; pill.classList.remove("on"); document.body.classList.remove("conn-off"); clearTimeout(connTimer); return; }
+    if (!offlineSince) offlineSince = Date.now();
+    var shown = Date.now() - Math.max(offlineSince, T0) > 700;  // no flash on a quick first connect
+    if (shown && !pill.classList.contains("on")) { $("connFlower").innerHTML = gardenLoader(); pill.classList.add("on"); document.body.classList.add("conn-off"); }
+    var slow = Date.now() - offlineSince > 20000;
+    $("connText").textContent = slow ? "Still connecting…\nIs Pollie's bridge installed?" : "Connecting to bridge…";
+    clearTimeout(connTimer);
+    connTimer = setTimeout(paintConn, shown ? (slow ? 5000 : 1000) : 750);
+  }
   function setStatus() {
     setTimeout(renderMini, 0);
     setTimeout(renderTabs, 0);
@@ -780,6 +1056,7 @@
     input.disabled = foreign;
     // quiet when fine: the dot only appears when the bridge is unreachable (after a short grace on open)
     dot.className = "dot" + (!connected && (everConnected || Date.now() - T0 > 2500) ? " off" : "");
+    paintConn();
     dot.title = connected ? "" : "Can't reach the local bridge";
     dot.title = !connected ? "Offline: can't reach the local bridge (localhost:3055)" : (busy ? "Working… · " : "Connected · ") + modelLabel;
     modelSel.disabled = effortSel.disabled = $("modelBtn").disabled = $("agentBtn").disabled = !connected || busy;
@@ -787,7 +1064,7 @@
     $("icoStop").style.display = busy ? "" : "none";
     sendBtn.title = busy ? "Stop" : "Send";
     sendBtn.disabled = !connected || (!busy && (foreign || (!input.value.trim() && !action && !(pendingImages && pendingImages.length))));
-    if (!connected || busy || !action) input.placeholder = !connected ? "Offline — waiting for bridge…" : busy ? "Working…" : (titled ? "Follow up…" : "What should change?");
+    if (!connected || busy || !action) input.placeholder = !connected ? "Connecting…" : busy ? "Working…" : (titled ? "Follow up…" : "What should change?");
     if (foreign) input.placeholder = "Open that file to continue this errand";
   }
 
@@ -1193,6 +1470,7 @@
       case "figma_page_overview": return ["Scanned", "the page"];
       case "figma_annotations": return ["Read", "annotations"];
       case "figma_comments": return ["Read", "comments"];
+      case "figma_other_file": return ["Looked at", "another file"];
       case "figma_screenshot": return edited ? ["Checked", "the result"] : ["Looked at", "the canvas"];
       case "figma_execute": return summary ? [summary, ""] : [kind === "edit" ? "Edited the canvas" : "Inspected the file", ""];
       default: return [name, summary || ""];
@@ -1225,16 +1503,18 @@
   // ---------- drawer tabs
   var drawerTab = "chats";
   function setDrawerTab(t) {
+    if (t === "skills" || t === "memory") { gChip = t === "skills" ? "skills" : "notes"; t = "guidance"; }  // old names land on Guidance
+    if (t !== "guidance" && ed) closeEditor();
     drawerTab = t;
     Array.prototype.forEach.call($("dseg").children, function (b) { b.classList.toggle("on", b.dataset.t === t); });
     $("hlist").classList.toggle("on", t === "chats");
     $("history").classList.toggle("tab-chats", t === "chats");
-    $("skillsPane").classList.toggle("on", t === "skills");
-    $("memoryPane").classList.toggle("on", t === "memory");
-    $("newFromList").style.visibility = t === "chats" ? "" : "hidden";
-    document.querySelector("#history .hhead b").textContent = t === "chats" ? "Errands" : t === "skills" ? "Skills" : "Memory";
-    if (t === "memory") loadMemory();
-    if (t === "skills" && window.loadSkills) loadSkills();
+    $("history").classList.toggle("tab-guidance", t === "guidance");
+    $("guidancePane").classList.toggle("on", t === "guidance");
+    $("newFromList").title = t === "chats" ? "New errand" : "Add a rule, skill or memory";
+    var gm = $("gAddMenu"); if (gm) gm.remove();
+    document.querySelector("#history .hhead b").textContent = t === "chats" ? "Errands" : "Guidance";
+    if (t === "guidance") loadGuidance();
   }
   Array.prototype.forEach.call($("dseg").children, function (b) { b.onclick = function () { setDrawerTab(b.dataset.t); }; });
 
@@ -1250,89 +1530,228 @@
   function fsEdit(fields) { fields.type = "fs-edit"; return fsCall(fields); }
   function paneNote(pane, text) { var e = document.createElement("div"); e.className = "mempty err"; e.textContent = text; pane.insertBefore(e, pane.firstChild); }
 
-  // ---------- memory pane
-  function loadMemory(note) {
-    Promise.all([
-      fetch(api("/memory?fileKey=" + encodeURIComponent(fileKey || "") + "&file=" + encodeURIComponent(fileName || ""))).then(function (r) { return r.json(); }),
-      fsCall({ type: "fs-get" })
-    ]).then(function (r) {
-      var local = r[0], fs = r[1], legacy = local.file || [];
-      if (note) fs.note = note;
-      paintMemory(local, fs, legacy);
-    }).catch(function () { $("memoryPane").innerHTML = '<div class="mempty">Failed to load memory.</div>'; });
+  // ---------- Guidance pane: team rules, then one list of skills & memory (scope shows on hover)
+  var gChip = "all", gData = null, gFocus = null, gDrafts = {};
+  function jget(p) { return fetch(api(p)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function loadGuidance(note) {
+    var mq = "/memory?fileKey=" + encodeURIComponent(fileKey || "") + "&file=" + encodeURIComponent(fileName || "");
+    Promise.all([jget("/skills"), jget(mq), jget("/rules"), fsCall({ type: "fs-get" })]).then(function (r) {
+      if (!r[0] && !r[1]) throw new Error("bridge");
+      gData = { skills: r[0] || { builtin: [], mine: [] }, mem: r[1] || { you: [], file: [] }, rules: r[2] && r[2].rules ? r[2] : null, fs: r[3] || {} };
+      gData.note = note || "";
+      paintGuidance();
+    }).catch(function () { $("guidancePane").innerHTML = '<div class="mempty">Failed to load — is the bridge running?</div>'; });
   }
-  function memGroup(pane, title, tag, tip, o) {
-    var g = groupHead(pane, title, tag, tip, "Add", o.add ? function () {} : null), sb = g;
-    var addRow = null;
-    if (o.add) g.querySelector(".add").onclick = function () {
-      if (addRow) { addRow.querySelector("input").focus(); return; }
-      addRow = document.createElement("div"); addRow.className = "madd";
-      addRow.innerHTML = '<input placeholder="e.g. Use 8px spacing steps">';
-      sb.after(addRow);
-      var inp = addRow.querySelector("input"); inp.focus();
-      inp.onkeydown = function (e) {
-        if (e.key === "Escape") { addRow.remove(); addRow = null; if (!o.items.length) loadMemory(); }
-        if (e.key === "Enter" && inp.value.trim() && !e.isComposing) o.add(inp.value.trim());
-      };
+  function loadMemory(note) { loadGuidance(note); }
+  window.loadSkills = function () { loadGuidance(); };
+
+  var G_ICON = {
+    "§": ["k-rule", '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 1.75h5.25L12.5 5v9.25h-8.5z"/><path d="M9 1.75V5.25h3.5M6.25 8.25h4M6.25 10.75h4"/></svg>'],
+    "✦": ["k-skill", '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5c.35 2.9 1.6 4.15 4.5 4.5-2.9.35-4.15 1.6-4.5 4.5-.35-2.9-1.6-4.15-4.5-4.5 2.9-.35 4.15-1.6 4.5-4.5zM12.6 10.2c.17 1.4.8 2.03 2.2 2.2-1.4.17-2.03.8-2.2 2.2-.17-1.4-.8-2.03-2.2-2.2 1.4-.17 2.03-.8 2.2-2.2z"/></svg>'],
+    "●": ["k-note", '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M2.75 3.25h10.5v6.5L9.75 13.25h-7z"/><path d="M9.75 13.25V9.75h3.5"/></svg>']
+  };
+  var G_CHEV = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg>';
+  function gIcon(icon) { var x = G_ICON[icon], e = gEl("span", "gk " + (x ? x[0] : "")); if (x) e.innerHTML = x[1]; else e.textContent = icon; return e; }
+  function chev2() { var c = gEl("span", "chev2"); c.innerHTML = G_CHEV; return c; }
+  var gHeads = {}, gBiOpen = false;
+  // where a skill / memory lives: shown on hover (no group labels any more)
+  function gScope(scope, edit) { return scope === "file" ? (edit ? "This file · shared with everyone using Pollie here" : "This file · view only (you need edit access)") : "Only me · this Mac, every file"; }
+  function shrIcon() { var e = gEl("span", "shr"); e.title = "Shared in this file"; e.innerHTML = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="5" cy="4.5" r="2"/><path d="M1.5 11.5c.4-2 1.8-3 3.5-3s3.1 1 3.5 3"/><path d="M9.5 2.8a2 2 0 0 1 0 3.4M10.6 8.7c1 .4 1.7 1.3 1.9 2.8"/></svg>'; return e; }
+  function secCount(h, n) { h.querySelector(".gt").insertBefore(gEl("span", "n", String(n)), h.querySelector(".gt").children[1] || null); }
+  function gEl(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function paintGuidance() {
+    var d = gData, pane = $("guidancePane"); if (!d) return;
+    var fs = d.fs, edit = !!(fs.canEdit && !fs.error);
+    var rs = d.rules, rules = (rs && rs.rules) || [], hasRules = !!(rs && rs.source);
+    var legacy = d.mem.file || [], fileNotes = (fs.memory || []).concat(legacy), myNotes = d.mem.you || [];
+    var fileSk = fs.skills || [], mySk = d.skills.mine || [], bi = d.skills.builtin || [];
+    var jump = gChip; gChip = "all";  // "skills" / "notes" from older entry points: scroll to Skills & memory
+    if (gFocus && gFocus.indexOf("skill:builtin:") === 0) gBiOpen = true;  // a link to a built-in skill unfolds them
+    paintSrc(hasRules ? rs : null); gTipHide();
+    pane.innerHTML = "";
+    if (hasRules) {
+      var ht = groupHead(pane, "Team rules", "", ["Your team's rules folder. Used in every message, in every file — and they win over everything else."], "", null);
+      ht.classList.add("sec"); secCount(ht, rules.length);
+      if (!rules.length) emptyLine(pane, "No rule files yet. Add one, or put .md files in the folder.");
+      rules.forEach(function (r) { pane.appendChild(ruleRow(r)); });
+    }
+    var hs = groupHead(pane, "Skills & memory", "", ["Skills are used when a task needs them; memory goes with every message. Team rules win if they disagree.", "{shared} Shared in this file — everyone using Pollie on it gets it. No icon: only you, on this Mac."], "", null);
+    hs.classList.add("sec"); if (hasRules) hs.classList.add("sec2"); secCount(hs, fileSk.length + mySk.length + fileNotes.length + myNotes.length);
+    var fileOps = {
+      update: edit ? function (it, t) { if (legacy.indexOf(it) >= 0) post("/memory/update", { id: it.id, text: t }).then(function () { loadGuidance(); }); else fsEdit({ op: "mem-update", id: it.id, text: t }).then(gAfter); } : null,
+      del: edit ? function (it) { if (legacy.indexOf(it) >= 0) post("/memory/delete", { id: it.id }).then(function () { loadGuidance(); }); else fsEdit({ op: "mem-delete", id: it.id }).then(gAfter); } : null,
+      edit: edit
     };
-    if (!o.items.length) emptyTile(pane, g, "＋", o.empty[0], o.empty[1], o.add ? function (b) { b.remove(); g.querySelector(".add").onclick(); } : null);
-    o.items.forEach(function (it) {
-      var row = document.createElement("div"); row.className = "mitem";
-      row.innerHTML = '<span class="bul"></span><div class="tx"></div>' + (o.update ? '<div class="acts"><button title="Edit">✎</button><button title="Delete">✕</button></div>' : "");
-      var tx = row.querySelector(".tx");
-      function paint() {
-        tx.textContent = it.text;
-        var bits = [];
-        if (it.by) bits.push("Added by " + it.by);
-        if (it.src && it.src !== "Added by you") bits.push("From “" + it.src + "”");
-        if (bits.length) { var s = document.createElement("span"); s.className = "src"; s.textContent = bits.join(" · "); tx.appendChild(s); }
-      }
-      paint();
-      if (o.update) {
-        var bs = row.querySelectorAll(".acts button");
-        bs[0].onclick = function () {
-          tx.textContent = it.text; tx.contentEditable = "true"; tx.focus();
-          tx.onkeydown = function (e) {
-            if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); tx.blur(); }
-            if (e.key === "Escape") { tx.textContent = it.text; tx.blur(); }
-          };
-          tx.onblur = function () {
-            tx.contentEditable = "false";
-            var v = tx.textContent.trim();
-            if (v && v !== it.text) o.update(it, v); else paint();
-          };
+    var meOps = {
+      update: function (it, t) { post("/memory/update", { id: it.id, text: t }).then(function () { loadGuidance(); }); },
+      del: function (it) { post("/memory/delete", { id: it.id }).then(function () { loadGuidance(); }); },
+      edit: true
+    };
+    if (!(fileSk.length + mySk.length + fileNotes.length + myNotes.length)) emptyLine(pane, "Nothing here yet. Use ＋ to add a skill or memory.");
+    fileSk.forEach(function (sk) { pane.appendChild(skillRow2(sk, "file", edit, false)); });
+    mySk.forEach(function (sk) { pane.appendChild(skillRow2(sk, "me", true, false)); });
+    fileNotes.forEach(function (it) { pane.appendChild(noteRow(it, "file", fileOps, false)); });
+    if (legacy.length) moveBanner(pane, legacy, !!(edit && fileKey));
+    myNotes.forEach(function (it) { pane.appendChild(noteRow(it, "me", meOps, false)); });
+    if (bi.length) {
+      var f = gEl("button", "gfold" + (gBiOpen ? " open" : "")); f.type = "button";
+      f.innerHTML = '<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg>';
+      f.appendChild(gEl("span", "", "Built-in")); f.appendChild(gEl("span", "n", String(bi.length))); f.title = "Skills that come with Pollie · read only";
+      f.onclick = function () { gBiOpen = !gBiOpen; paintGuidance(); };
+      pane.appendChild(f);
+      if (gBiOpen) bi.forEach(function (sk) { pane.appendChild(skillRow2(sk, "builtin", false, false)); });
+    }
+    if (fs.error || d.note) paneNote(pane, fs.error || d.note);
+    if (jump === "skills" || jump === "notes") { var h2 = gHeads["Skills & memory"]; if (h2) h2.scrollIntoView(); }
+    if (gFocus) {
+      var row = pane.querySelector('[data-k="' + CSS.escape(gFocus) + '"]'); gFocus = null;
+      if (row) { row.scrollIntoView({ block: "center" }); row.classList.add("flash"); setTimeout(function () { row.classList.remove("flash"); }, 1600); }
+    }
+  }
+  function gAfter(r) { loadGuidance(r && r.error); }
+  function rowShell(cls, icon, key) {
+    var row = gEl("div", "grow" + (cls ? " " + cls : "")); row.dataset.k = key;
+    row.appendChild(gIcon(icon));
+    var gb = gEl("span", "gb"), gs = gEl("span", "gs"); row.appendChild(gb); row.appendChild(gs);
+    return { row: row, gb: gb, gs: gs };
+  }
+  function nameLine(gb, name, mono, badge, extra) {
+    var gn = gEl("span", "gn"), nm = gEl("span", "nm" + (mono ? " mono" : ""), name); gn.appendChild(nm);
+    (extra || []).forEach(function (x) { gn.appendChild(x); });
+    gb.appendChild(gn);
+  }
+  function ruleRow(r, badge) {
+    var key = "rule:" + r.name, s = rowShell("click", "§", key), ex = [];
+    if (r.pending || r.conflict) { var p = gEl("span", "pend"); p.title = r.conflict ? "Your edit and the folder both changed" : "Not in your rules folder yet"; ex.push(p); }
+    if (gDrafts[key]) ex.push(gEl("span", "drf", "Draft"));
+    nameLine(s.gb, r.name.replace(/\.md$/i, ""), false, "", ex);
+    s.gb.appendChild(gEl("span", "gd", r.title || ""));
+    s.gs.appendChild(chev2());
+    s.row.title = r.name + " · team rule · click to edit";
+    s.row.onclick = function () { openEditor({ kind: "rule", name: r.name }); };
+    return s.row;
+  }
+  function skillRow2(sk, kind, edit, badge) {  // kind: "file" | "me" | "builtin"
+    var key = "skill:" + kind + ":" + sk.name, s = rowShell("click" + (kind !== "builtin" && !sk.enabled ? " isoff" : ""), "✦", key);
+    nameLine(s.gb, sk.name, false, badge ? "Skill" : "", gDrafts[key] ? [gEl("span", "drf", "Draft")] : []);
+    s.gb.appendChild(gEl("span", "gd", sk.description || ""));
+    s.row.title = (sk.description || "") + (sk.by ? "\nAdded by " + sk.by : "");
+    if (kind !== "builtin") {
+      var sm = gEl("span", "gtb"); sm.appendChild(gEl("span", "gscope", gScope(kind, edit)));
+      if (sk.by) sm.appendChild(gEl("span", "gsrc", "Added by " + sk.by));
+      s.gb.appendChild(sm); s.row.classList.add("has-meta");
+      if (kind === "file") s.gs.appendChild(shrIcon());
+    }
+    if (kind === "builtin") s.gs.appendChild(chev2());
+    else if (!edit) { var td = gEl("span", "tgl dis" + (sk.enabled ? " on" : "")); td.title = "You can't edit this file"; s.gs.appendChild(td); }
+    else {
+      var acts = gEl("span", "acts"), del = gEl("button", "", "✕"); del.type = "button"; del.title = "Delete skill"; acts.appendChild(del);
+      var t = gEl("span", "tgl" + (sk.enabled ? " on" : "")); t.title = "On / off";
+      s.gs.appendChild(acts); s.gs.appendChild(t);
+      t.onclick = function (e) {
+        e.stopPropagation();
+        var on = !t.classList.contains("on"); t.classList.toggle("on", on); s.row.classList.toggle("isoff", !on); sk.enabled = on;
+        if (kind === "file") fsEdit({ op: "skill-toggle", name: sk.name, enabled: on }).then(function (r) { if (r.error) loadGuidance(r.error); });
+        else post("/skills/toggle", { name: sk.name, enabled: on });
+      };
+      del.onclick = function (e) {
+        e.stopPropagation();
+        if (!confirm(kind === "file" ? "Delete “" + sk.name + "” from this file? It's removed for everyone using Pollie on it." : "Delete the skill “" + sk.name + "”?")) return;
+        delete gDrafts[key];
+        (kind === "file" ? fsEdit({ op: "skill-delete", name: sk.name }) : post("/skills/delete", { name: sk.name })).then(function (r) { loadGuidance(r && r.error); });
+      };
+    }
+    s.row.onclick = function () { openEditor({ kind: kind === "file" ? "file" : kind === "me" ? "skill" : "builtin", name: sk.name, readonly: kind === "file" && !edit }); };
+    return s.row;
+  }
+  function noteRow(it, scope, o, badge) {
+    var s = rowShell("", "●", "note:" + scope + ":" + it.text);
+    var tx = gEl("span", "gtx"); s.gb.appendChild(tx);
+    var meta = gEl("span", "gtb"); s.gb.appendChild(meta);
+    function paint() {
+      tx.textContent = it.text; meta.innerHTML = "";
+      var bits = [];
+      if (it.by) bits.push("Added by " + it.by);
+      if (it.src && it.src !== "Added by you") bits.push("From “" + it.src + "”");
+      meta.appendChild(gEl("span", "gscope", gScope(scope, o.edit)));
+      if (bits.length) meta.appendChild(gEl("span", "gsrc", bits.join(" · ")));
+      s.row.classList.toggle("has-meta", !!meta.childNodes.length);
+    }
+    paint();
+    var acts = gEl("span", "acts");
+    if (o.update) {
+      var eb = gEl("button", "", "✎"); eb.type = "button"; eb.title = "Edit"; acts.appendChild(eb);
+      eb.onclick = function () {
+        tx.textContent = it.text; tx.contentEditable = "true"; tx.focus(); s.row.classList.add("hover");
+        tx.onkeydown = function (e) {
+          if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); tx.blur(); }
+          if (e.key === "Escape") { e.stopPropagation(); tx.textContent = it.text; tx.blur(); }
         };
-        bs[1].onclick = function () { o.del(it); };
-      }
-      pane.appendChild(row);
+        tx.onblur = function () {
+          tx.contentEditable = "false"; s.row.classList.remove("hover");
+          var v = tx.textContent.trim();
+          if (v && v !== it.text) o.update(it, v); else paint();
+        };
+      };
+    }
+    if (o.del) { var db = gEl("button", "", "✕"); db.type = "button"; db.title = "Delete"; acts.appendChild(db); db.onclick = function () { o.del(it); }; }
+    s.gs.appendChild(acts); if (scope === "file") s.gs.appendChild(shrIcon());
+    s.row.classList.add("click");  // click: show the whole note + where it came from
+    s.row.onclick = function (e) { if (tx.isContentEditable || e.target.closest(".acts")) return; s.row.classList.toggle("open"); };
+    return s.row;
+  }
+  // one inline input right under a group header (new note, new rule file)
+  function addInline(head, ph, onEnter) {
+    var nx = head.nextSibling;
+    if (nx && nx.classList && nx.classList.contains("madd")) { nx.querySelector("input").focus(); return; }
+    var row = gEl("div", "madd"), inp = gEl("input"); inp.placeholder = ph; row.appendChild(inp);
+    head.after(row); inp.focus();
+    inp.onkeydown = function (e) {
+      if (e.key === "Escape") { e.stopPropagation(); row.remove(); }
+      if (e.key === "Enter" && inp.value.trim() && !e.isComposing) onEnter(inp.value.trim(), row);
+    };
+  }
+  function addNote(head, scope) {
+    addInline(head, scope === "file" ? "Memory for this file (shared), e.g. Use 8px spacing" : "Memory just for you, e.g. Reply in bullet points", function (t) {
+      if (scope === "file") fsEdit({ op: "mem-add", text: t, src: "" }).then(gAfter);
+      else post("/memory/add", { scope: "you", text: t, src: "" }).then(function () { loadGuidance(); });
     });
   }
-  function paintMemory(local, fs, legacy) {
-    var pane = $("memoryPane"); pane.innerHTML = "";
-    memGroup(pane, "About you", "", "Only you. Kept on this Mac.", {
-      items: local.you || [], empty: ["Add something about you", "Or say “remember …” to Pollie"],
-      add: function (t) { post("/memory/add", { scope: "you", text: t, src: "" }).then(loadMemory); },
-      update: function (it, t) { post("/memory/update", { id: it.id, text: t }).then(loadMemory); },
-      del: function (it) { post("/memory/delete", { id: it.id }).then(loadMemory); }
+  function newRule(name, row) {
+    if (!/\.md$/i.test(name)) name += ".md";
+    post("/docs/new", { name: name }).then(function (r) {
+      if (!r || !r.ok) { paneNote($("guidancePane"), (r && r.error) || "Couldn't create the rule."); return; }
+      openEditor({ kind: "rule", name: name });
     });
-    var edit = fs.canEdit && !fs.error;
-    function after(r) { loadMemory(r && r.error); }
-    function isMac(it) { return (legacy || []).indexOf(it) >= 0; }  // not yet moved into the file: still edited on the Mac
-    memGroup(pane, "This file", edit ? "Shared" : "View only",
-      edit ? "Saved in " + (fileName || "this file") + ". Everyone using Pollie on it gets these, on any computer." : "You need edit access to change this file's memory.", {
-      items: (fs.memory || []).concat(legacy || []), empty: ["Add something about this file", edit ? "Everyone using Pollie on this file gets it" : "Nothing about this file yet."],
-      add: edit ? function (t) { fsEdit({ op: "mem-add", text: t, src: "" }).then(after); } : null,
-      update: edit ? function (it, t) { if (isMac(it)) post("/memory/update", { id: it.id, text: t }).then(loadMemory); else fsEdit({ op: "mem-update", id: it.id, text: t }).then(after); } : null,
-      del: function (it) { if (isMac(it)) post("/memory/delete", { id: it.id }).then(loadMemory); else fsEdit({ op: "mem-delete", id: it.id }).then(after); }
-    });
-    if ((legacy || []).length) moveBanner(pane, legacy, !!(edit && fileKey));
-    if (fs.error || fs.note) paneNote(pane, fs.error || fs.note);
   }
+  // the rules folder, pinned to the drawer bottom
+  function paintSrc(rs) {
+    var bar = $("gSrc"); bar.classList.toggle("on", !!rs); if (!rs) return;
+    bar.innerHTML = ""; bar.title = "";
+    var l1 = gEl("div", "l1"); l1.appendChild(gEl("span", "gl", "Rules folder"));
+    var st = gEl("span", "st"), detail = "";
+    var n = (rs.pending || []).length, k = (rs.conflicts || []).length, u = rs.uncommitted || 0;
+    if (k) { st.textContent = "Your edit and the folder both changed"; detail = "Pollie kept the folder's version. Yours is next to it as " + rs.conflicts[0] + ".pollie-unsynced."; }
+    else if (n) { st.textContent = n + (n === 1 ? " edit" : " edits") + " not in your rules folder yet"; detail = "macOS keeps Pollie out of this folder in the background. Re-run install-autostart.sh to copy them in."; }
+    else if (u) { st.className = "st git"; st.textContent = u + (u === 1 ? " change" : " changes") + " not committed"; bar.title = "Pollie never commits. Commit and push in the rules folder to share with the team."; }
+    else { st.className = "st ok"; st.textContent = "In sync"; }
+    st.insertBefore(gEl("i"), st.firstChild);
+    if (detail) l1.classList.add("long");  // a sentence, not a status word: give it its own line
+    l1.appendChild(st); bar.appendChild(l1);
+    var p = gEl("div", "path", "\u200e" + (rs.folder || "").replace(/^\/Users\/[^/]+/, "~") + "\u200e"); p.title = rs.folder || ""; bar.appendChild(p);
+    if (detail) bar.appendChild(gEl("div", "sd", detail));
+  }
+  function openGuidance(focus) {
+    if (focus && focus.chip) gChip = focus.chip;
+    gFocus = focus && focus.key || null;
+    openHistory(); setDrawerTab("guidance");
+  }
+  function openNotes() { openGuidance({ chip: "notes" }); }
   // older versions kept this file's memory only on the Mac; moving it into the (shared) file is the user's call
   function moveBanner(pane, legacy, canMove) {
     var b = document.createElement("div"); b.className = "mmove";
     b.innerHTML = "<span></span>" + (canMove ? '<button type="button">Move into file</button>' : "");
-    b.firstChild.textContent = legacy.length + (legacy.length === 1 ? " note is" : " notes are") + " only on this Mac (from an older version)." + (canMove ? " Moving shares them with everyone using Pollie on this file." : "");
+    b.firstChild.textContent = legacy.length + (legacy.length === 1 ? " memory is" : " memories are") + " only on this Mac (from an older version)." + (canMove ? " Moving shares them with everyone using Pollie on this file." : "");
     if (canMove) b.querySelector("button").onclick = function () {
       this.disabled = true;
       fsEdit({ op: "mem-import", items: legacy }).then(function (fs2) {
@@ -1342,16 +1761,201 @@
     };
     pane.appendChild(b);
   }
-  function openMemoryTab() { openHistory(); setDrawerTab("memory"); }
+
+  // ---------- shared full-width editor: team rules, the user's skills, this file's skills, built-in (read only)
+  var ed = null;  // {key, kind, name, orig, base, readonly, undo}
+  var ED_KIND = { rule: "Team rule · everyone, every file", skill: "Your skill · only you", file: "This file's skill · shared", builtin: "Built-in skill · read only" };
+  function edKey(t) { return t.kind === "rule" ? "rule:" + t.name : "skill:" + (t.kind === "skill" ? "me" : t.kind) + ":" + t.name; }
+  function openEditor(t) {
+    var key = edKey(t);
+    ed = { key: key, kind: t.kind, name: t.name, orig: "", base: "", readonly: t.kind === "builtin" || !!t.readonly, undo: null };
+    $("history").classList.add("editing");
+    $("edName").textContent = t.name; $("edKind").textContent = ED_KIND[t.kind] + (t.readonly && t.kind === "file" ? " · view only" : "");
+    $("edText").value = ""; $("edText").readOnly = true; edMsg(""); edBanner(null);
+    $("edSave").style.display = ed.readonly ? "none" : ""; $("edHint").style.display = ed.readonly ? "none" : "";
+    edDirty();
+    edLoad().then(function () {
+      var dr = gDrafts[key];
+      if (dr && !ed.readonly) { $("edText").value = dr.text; ed.base = dr.base; ed.orig = dr.orig; edMsg("Unsaved draft"); }
+      $("edText").readOnly = ed.readonly; edDirty();
+      if (!ed.readonly) $("edText").focus();
+    }).catch(function (e) { edMsg(String(e && e.message || "Couldn't open it.")); });
+  }
+  function edLoad() {  // -> sets ed.orig/base and the text area
+    var me = ed;
+    var p = me.kind === "file"
+      ? fsEdit({ op: "skill-read", name: me.name }).then(function (r) { if (r.error) throw new Error(r.error); return { text: r.result.text, sha: r.result.text }; })
+      : fetch(api("/docs?kind=" + encodeURIComponent(me.kind) + "&name=" + encodeURIComponent(me.name))).then(function (r) { return r.json(); })
+          .then(function (r) { if (r.error) throw new Error(r.error === "not found" ? "It's no longer there." : r.error); return r; });
+    return p.then(function (r) { if (ed !== me) return; me.orig = r.text; me.base = r.sha; $("edText").value = r.text; });
+  }
+  function edMsg(text, undo) {
+    var m = $("edMsg"); m.textContent = text;
+    if (undo) { m.appendChild(document.createTextNode(" · ")); var b = gEl("button", "", "Undo"); b.type = "button"; b.onclick = undo; m.appendChild(b); }
+  }
+  function edBanner(on) {
+    var b = $("edBanner"); b.classList.toggle("on", !!on); if (!on) return;
+    b.innerHTML = "<span>Changed outside the editor</span>";
+    var rl = gEl("button", "", "Reload"), ow = gEl("button", "", "Overwrite"); rl.type = ow.type = "button";
+    b.appendChild(rl); b.appendChild(ow);
+    rl.onclick = function () { edBanner(null); delete gDrafts[ed.key]; edLoad().then(function () { edDirty(); edMsg("Reloaded"); }); };
+    ow.onclick = function () { edBanner(null); ed.base = on.sha; edSave(); };
+  }
+  function edDirty() {
+    var d = !!ed && !ed.readonly && $("edText").value !== ed.orig;
+    $("edDirty").style.visibility = d ? "visible" : "hidden"; $("edSave").disabled = !d;
+    return d;
+  }
+  function edSave() {
+    if (!ed || ed.readonly) return;
+    var me = ed, text = $("edText").value;
+    $("edSave").disabled = true; edMsg("Saving…");
+    var p;
+    if (me.kind === "file") {
+      var meta = parseFront(text);
+      if (!meta.description) { edMsg("Needs a description in the front matter."); edDirty(); return; }
+      if (meta.name && meta.name !== me.name) { edMsg("The front matter name must stay “" + me.name + "”."); edDirty(); return; }
+      p = fsEdit({ op: "skill-update", name: me.name, text: text, base: me.base, description: meta.description }).then(function (r) {
+        if (r.error === "changed") return { error: "changed", sha: null };
+        return r.error ? { error: r.error } : { ok: true, sha: text };
+      });
+    } else p = post("/docs/save", { kind: me.kind, name: me.name, text: text, base: me.base });
+    p.then(function (r) {
+      if (ed !== me) return;
+      if (r && r.error === "changed") {
+        edMsg(""); edDirty();
+        if (me.kind === "file") return fsEdit({ op: "skill-read", name: me.name }).then(function (x) { edBanner({ sha: x.result ? x.result.text : me.base }); });
+        return edBanner({ sha: r.sha });
+      }
+      if (!r || !r.ok) { edMsg((r && r.error) || "Couldn't save."); edDirty(); return; }
+      me.orig = text; me.base = r.sha; delete gDrafts[me.key]; edDirty();
+      var tail = r.synced === false ? " · not in your rules folder yet" : "";
+      edMsg("✓ Saved" + tail, r.undo ? function () {
+        post("/docs/undo", { undo: r.undo }).then(function (u) {
+          if (u && u.ok) edLoad().then(function () { edDirty(); edMsg("Undone"); });
+          else edMsg(u && u.error === "changed" ? "Changed again since, so Undo would overwrite that." : "Couldn't undo.");
+        });
+      } : null);
+    }).catch(function () { edMsg("Could not reach the bridge."); edDirty(); });
+  }
+  function closeEditor() {
+    if (!ed) return;
+    var text = $("edText").value;
+    if (!ed.readonly && text !== ed.orig) gDrafts[ed.key] = { text: text, base: ed.base, orig: ed.orig };
+    else delete gDrafts[ed.key];
+    ed = null; $("history").classList.remove("editing");
+    if (drawerTab === "guidance") loadGuidance();
+  }
+  $("edBack").onclick = closeEditor;
+  $("edSave").onclick = edSave;
+  $("edText").oninput = function () { edDirty(); if ($("edMsg").textContent.indexOf("✓") === 0) edMsg(""); };
+  $("edText").onkeydown = function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "s" || e.key === "S")) { e.preventDefault(); if (edDirty()) edSave(); }
+    if (e.key === "Tab" && !ed.readonly) { e.preventDefault(); document.execCommand("insertText", false, "  "); }
+  };
+
+  // ---------- proposal cards: Pollie proposes, the user applies with one click (no confirm popups)
+  var G_SCOPE = { team: "Team · everyone", file: "This file · shared", me: "Only me" };
+  var G_WHO = { team: "Everyone on the team · next message", file: "Everyone on this file · next message", me: "Only you · next message" };
+  function gLabel(p) { return p.gtype === "note" ? "memory" : p.name; }
+  function guidanceCard(p) {
+    var box = gEl("div", "gcard"); box.dataset.g = p.id; box._p = p;
+    paintCard(box);
+    return box;
+  }
+  function updateGuidanceCard(id, state) {
+    Array.prototype.forEach.call(document.querySelectorAll('.gcard[data-g="' + id + '"]'), function (b) { if (b._p.state !== state) { b._p.state = state; paintCard(b); } });
+  }
+  function diffLines(p) {
+    var d = gEl("div", "diff");
+    (p.diff || []).forEach(function (x) {
+      if (x.op === "gap") { d.appendChild(gEl("div", "hunk", "⋯")); return; }
+      var ln = gEl("div", "ln " + x.op); ln.appendChild(gEl("span", "g", x.op === "del" ? "−" : x.op === "add" ? "+" : " "));
+      var t = gEl("span", "t");
+      if (x.segs) x.segs.forEach(function (sg) { t.appendChild(sg[0] ? gEl(x.op === "del" ? "del" : "ins", "", sg[1]) : document.createTextNode(sg[1])); });
+      else t.textContent = x.text || " ";
+      ln.appendChild(t); d.appendChild(ln);
+    });
+    if (p.more) d.appendChild(gEl("div", "more", "+ " + p.more + " more " + (p.more === 1 ? "line" : "lines")));
+    return d;
+  }
+  function gOpen(p) {
+    if (p.gtype === "note") return openGuidance({ chip: "notes" });
+    openHistory(); setDrawerTab("guidance");
+    openEditor({ kind: p.gtype === "rule" ? "rule" : p.scope === "file" ? "file" : "skill", name: p.name });
+  }
+  function gAct(p, act) {
+    return post("/guidance/proposals/" + act, { id: p.id }).then(function (r) {
+      if (!r || !r.fs) return r || {};
+      return fsEdit(r.fs).then(function (fs) {
+        var ok = !fs.error ? true : fs.error === "changed" ? "stale" : false;
+        return post("/guidance/proposals/applied", { id: p.id, ok: ok }).then(function (r2) {
+          if (ok === false) return { error: "Couldn't save in this file — try again.", state: r2 && r2.state };
+          return r2;
+        });
+      });
+    }).catch(function () { return { error: "Could not reach the bridge." }; });
+  }
+  function paintCard(box) {
+    var p = box._p, st = p.state;
+    box.innerHTML = ""; box.className = "gcard";
+    function line(cls, parts) {
+      var n = gEl("div", "rulenote" + (cls ? " " + cls : "")), into = n;
+      if (cls === "off") { into = gEl("span"); n.appendChild(into); }  // one sentence: let it wrap as text
+      parts.forEach(function (x, i) {
+        if (cls === "off" && i) into.appendChild(document.createTextNode(" "));
+        into.appendChild(typeof x === "string" ? gEl("span", "", x) : x);
+      });
+      box.appendChild(n);
+    }
+    function btn(text, fn) { var b = gEl("button", "", text); b.type = "button"; b.onclick = fn; return b; }
+    function run(act, el) {
+      el.disabled = true;
+      gAct(p, act).then(function (r) {
+        if (r.state) p.state = r.state;
+        else if (!r.error) p.state = { apply: "applied", dismiss: "dismissed", undo: "undone" }[act];
+        else if (r.error === "stale") p.state = "stale";
+        else if (/expired/i.test(r.error)) p.state = "expired";
+        paintCard(box);
+        if (r.error && r.error !== "stale" && p.state !== "expired") { var e = gEl("div", "gerr", r.error); box.appendChild(e); }
+      });
+    }
+    if (st === "applied") {
+      var ok = gEl("span", "ok", "✓"), fn = gEl("span", "fn", gLabel(p));
+      var u = btn("Undo", function () { run("undo", u); });
+      line("", [ok, p.delete ? "Deleted" : "Updated", fn, "·", u].concat(p.delete ? [] : ["·", btn("Open", function () { gOpen(p); })]));
+      return;
+    }
+    if (st === "undone") { line("off", ["Undone ·", gEl("span", "fn", gLabel(p)), "is back as it was"]); return; }
+    if (st === "dismissed") { line("off", ["Dismissed ·", p.summary]); return; }
+    if (st === "stale") { line("off", [gEl("span", "fn", gLabel(p)), "changed since this was proposed — ask again"]); return; }
+    if (st === "expired") { line("off", ["This proposal expired when Pollie restarted — ask again"]); return; }
+    var c = gEl("div", "rulecard");
+    var rh = gEl("div", "rh");
+    rh.appendChild(gEl("span", "ri" + (p.gtype === "note" ? " note" : ""), p.gtype === "rule" ? "§" : p.gtype === "skill" ? "✦" : "●"));
+    rh.appendChild(gEl("span", "", p.delete ? "Delete memory" : "Update " + (p.gtype === "note" ? "memory" : p.gtype)));
+    if (p.gtype !== "note") rh.appendChild(gEl("span", "fn", p.name));
+    rh.appendChild(gEl("span", "sc", G_SCOPE[p.scope] || ""));
+    c.appendChild(rh);
+    c.appendChild(gEl("div", "rs", p.summary || ""));
+    c.appendChild(diffLines(p));
+    var rf = gEl("div", "rf");
+    rf.appendChild(gEl("span", "note", G_WHO[p.scope] || ""));
+    var no = gEl("button", "no", "Dismiss"), go = gEl("button", "go", p.delete ? "Delete" : "Apply"); no.type = go.type = "button";
+    no.onclick = function () { run("dismiss", no); };
+    go.onclick = function () { no.disabled = true; run("apply", go); };
+    rf.appendChild(no); rf.appendChild(go); c.appendChild(rf);
+    box.appendChild(c);
+  }
 
   // ---------- memory chips in the transcript
   function memoryChip(ev, live) {
     var scopeTxt = ev.scope === "file" ? " in this file" : "";
-    var doneTxt = ev.scope === "file" ? "✓ Saved to this file · edit in Memory" : "✓ Remembered · edit in Memory";
+    var doneTxt = ev.scope === "file" ? "✓ Saved to this file · edit in Guidance" : "✓ Saved to memory · edit in Guidance";
     if (ev.state === "saved" || ev.accepted) {
       var n = document.createElement("div"); n.className = "memnote";
       n.textContent = doneTxt;
-      n.onclick = openMemoryTab;
+      n.onclick = openNotes;
       logEl.appendChild(n); scroll(); return;
     }
     var c = document.createElement("div"); c.className = "memchip";
@@ -1365,7 +1969,7 @@
         : post("/memory/add", { scope: "you", text: ev.text, src: src }).then(function () { return true; });
       save.then(function (ok) {
         if (ok !== true) { c.querySelector(".q").textContent = ok; return; }
-        c.className = "memnote"; c.textContent = doneTxt; c.onclick = openMemoryTab;
+        c.className = "memnote"; c.textContent = doneTxt; c.onclick = openNotes;
       });
     };
     bs[1].onclick = function () { c.remove(); };
@@ -1434,74 +2038,73 @@
   }
 
 
-  // ---------- skills pane
-  window.loadSkills = function () {
-    Promise.all([fetch(api("/skills")).then(function (r) { return r.json(); }), fsCall({ type: "fs-get" })])
-      .then(function (r) { paintSkills(r[0], r[1]); })
-      .catch(function () { $("skillsPane").innerHTML = '<div class="mempty">Failed to load skills.</div>'; });
-  };
-  function skillRow(sk, kind, edit) {  // kind: "file" | "me" | "builtin"
-    var row = document.createElement("div"); row.className = "sitem";
-    var ctl = kind === "builtin" ? ""
-      : edit ? '<button class="del" title="Delete skill">✕</button><span class="tgl" title="On / off"></span>'
-      : '<span class="lbl">' + (sk.enabled ? "On" : "Off") + "</span>";
-    row.innerHTML = '<span class="si">' + (kind === "file" ? "▤" : kind === "me" ? "✎" : "◆") + '</span><div class="sb"><div class="sn"></div><div class="sd"></div></div>' + ctl;
-    row.querySelector(".sn").textContent = sk.name;
-    row.querySelector(".sd").textContent = sk.description || "";
-    row.title = (sk.description || "") + (sk.by ? "\nAdded by " + sk.by : "");
-    if (kind !== "builtin" && edit) {
-      var t = row.querySelector(".tgl");
-      t.classList.toggle("on", sk.enabled);
-      t.onclick = function () {
-        var on = !t.classList.contains("on"); t.classList.toggle("on", on);
-        if (kind === "file") fsEdit({ op: "skill-toggle", name: sk.name, enabled: on }).then(function (r) { if (r.error) loadSkills(); });
-        else post("/skills/toggle", { name: sk.name, enabled: on });
-      };
-      row.querySelector(".del").onclick = function () {
-        if (!confirm(kind === "file" ? "Delete “" + sk.name + "” from this file? It's removed for everyone using Pollie on it." : "Delete the skill “" + sk.name + "”?")) return;
-        (kind === "file" ? fsEdit({ op: "skill-delete", name: sk.name }) : post("/skills/delete", { name: sk.name })).then(loadSkills);
-      };
-    }
-    return row;
+  // ---------- ⓘ bubble: one floating element, placed under (or above) the ⓘ and kept inside the panel
+  var gTip = { el: null, at: null, pinned: false };
+  function gTipShow(btn) {
+    var t = gTip.el;
+    if (!t) { t = gTip.el = gEl("div"); t.id = "gtip"; t.setAttribute("role", "tooltip"); t.hidden = true; document.body.appendChild(t); }
+    if (gTip.at && gTip.at !== btn) { gTip.at.classList.remove("on"); gTip.at.setAttribute("aria-expanded", "false"); }
+    t.innerHTML = "";
+    btn._tip.forEach(function (p) {
+      var e = gEl("p"), k = p.indexOf("{shared}");
+      if (k >= 0) { e.appendChild(document.createTextNode(p.slice(0, k))); e.appendChild(shrIcon()); p = p.slice(k + 8); }
+      e.appendChild(document.createTextNode(p)); t.appendChild(e);
+    });
+    t.querySelectorAll(".shr").forEach(function (x) { x.removeAttribute("title"); });
+    gTip.at = btn; gTip.pinned = false; btn.classList.add("on"); btn.setAttribute("aria-expanded", "true");
+    t.classList.remove("show", "up"); t.hidden = false;
+    gTipPlace(btn);
+    requestAnimationFrame(function () { t.classList.add("show"); });
+    var last = "";
+    (function follow() {  // the drawer may still be sliding in: keep the bubble on its ⓘ while it's open
+      if (gTip.at !== btn) return;
+      if (!btn.isConnected) return gTipHide();
+      var r = btn.getBoundingClientRect(), k = r.left + "," + r.top;
+      if (k !== last) { if (last) gTipPlace(btn); last = k; }
+      requestAnimationFrame(follow);
+    })();
   }
+  function gTipPlace(btn) {
+    var t = gTip.el, r = btn.getBoundingClientRect(), W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, m = 8;
+    var w = Math.min(248, W - 2 * m); t.style.width = w + "px";
+    var cx = r.left + r.width / 2, left = Math.max(m, Math.min(cx - w / 2, W - m - w));
+    var h = t.offsetHeight, top = r.bottom + 8, up = top + h > H - m && r.top - 8 - h >= m;
+    if (up) top = r.top - 8 - h;
+    t.classList.toggle("up", up);
+    t.style.left = left + "px"; t.style.top = Math.max(m, top) + "px";
+    t.style.setProperty("--ax", Math.max(16, Math.min(cx - left, w - 16)) + "px");
+  }
+  function gTipHide() {
+    gTip.pinned = false;
+    if (gTip.at) { gTip.at.classList.remove("on"); gTip.at.setAttribute("aria-expanded", "false"); gTip.at = null; }
+    if (gTip.el) { gTip.el.classList.remove("show"); gTip.el.hidden = true; }
+  }
+  document.addEventListener("click", function (e) { if (gTip.at && !e.target.closest("#gtip, .mgroup .info")) gTipHide(); }, true);
+  // capture + stop: Esc with a bubble open only closes the bubble, not the Guidance drawer
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && gTip.at) { e.stopImmediatePropagation(); gTipHide(); } }, true);
+  addEventListener("resize", function () { if (gTip.at) gTipHide(); });
+  document.addEventListener("scroll", function () { if (gTip.at) gTipHide(); }, true);
+
+  // ---------- group headers shared by the Guidance pane
   function groupHead(pane, title, tag, tip, addLabel, add) {
-    var g = document.createElement("div"); g.className = "mgroup";
-    g.innerHTML = '<span class="gt"><span></span>' + (tag ? '<span class="gtag"></span>' : "") + "</span>" + (add ? '<button class="add"></button>' : "");
-    g.querySelector(".gt span").textContent = title;
-    if (tag) g.querySelector(".gtag").textContent = tag;
-    if (tip) g.querySelector(".gt").title = tip;
-    if (add) { var b = g.querySelector(".add"); b.textContent = "＋ " + addLabel; b.onclick = add; }
+    var g = gEl("div", "mgroup"), gt = gEl("span", "gt"); gt.appendChild(gEl("span", "", title)); g.appendChild(gt);
+    if (tag === "View only") { var lk = gEl("span", "lock"); lk.title = "View only"; lk.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>'; gt.appendChild(lk); }
+    var paras = [].concat(tip || []); if (tag) paras.unshift(tag);
+    if (paras.length) {
+      var i = gEl("button", "info"); i.type = "button"; i.setAttribute("aria-label", "About " + title); i.setAttribute("aria-expanded", "false"); gt.appendChild(i);
+      i.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="6" cy="6" r="5"/><path d="M6 5.4v3M6 3.6v.1" stroke-linecap="round"/></svg>';
+      i._tip = paras;
+      i.onmouseenter = function () { if (!gTip.pinned) gTipShow(i); };
+      i.onmouseleave = function () { if (!gTip.pinned) gTipHide(); };
+      i.onfocus = function () { if (!gTip.pinned) gTipShow(i); };
+      i.onblur = function () { if (!gTip.pinned) gTipHide(); };
+      i.onclick = function (e) { e.stopPropagation(); if (gTip.pinned && gTip.at === i) return gTipHide(); gTipShow(i); gTip.pinned = true; };
+    }
+    gHeads[title] = g;
     pane.appendChild(g);
     return g;
   }
   function emptyLine(pane, text) { var e = document.createElement("div"); e.className = "mempty"; e.textContent = text; pane.appendChild(e); }
-  // empty group: an inviting "add" tile instead of grey text (the header's ＋ Add hides while it's shown)
-  function emptyTile(pane, head, icon, title, sub, onClick) {
-    if (!onClick) return emptyLine(pane, sub);
-    var b = document.createElement("button"); b.type = "button"; b.className = "etile";
-    b.innerHTML = '<span class="ei"></span><span class="eb"><span class="et"></span><span class="es"></span></span>';
-    b.querySelector(".ei").textContent = icon;
-    b.querySelector(".et").textContent = title;
-    b.querySelector(".es").textContent = sub;
-    b.onclick = function () { onClick(b); };
-    var add = head && head.querySelector(".add"); if (add) add.style.display = "none";
-    pane.appendChild(b);
-  }
-  function paintSkills(d, fs) {
-    var pane = $("skillsPane"); pane.innerHTML = "";
-    var edit = fs.canEdit && !fs.error;
-    var hf = groupHead(pane, "This file", edit ? "Shared" : "View only",
-      edit ? "Saved in this Figma file. Everyone using Pollie on it gets these, on any computer." : "You need edit access to change this file's skills.",
-      "Add", edit ? function () { openSkillSheet("file"); } : null);
-    if (!(fs.skills || []).length) emptyTile(pane, hf, "＋", "Add a skill to this file", "Everyone using Pollie on this file gets it", edit ? function () { openSkillSheet("file"); } : null);
-    (fs.skills || []).forEach(function (sk) { pane.appendChild(skillRow(sk, "file", edit)); });
-    var hm = groupHead(pane, "Only me", "", "Kept on this Mac, only for you. Used in every file.", "Add", function () { openSkillSheet("me"); });
-    if (!(d.mine || []).length) emptyTile(pane, hm, "＋", "Add your own skill", "Just for you, in every file", function () { openSkillSheet("me"); });
-    (d.mine || []).forEach(function (sk) { pane.appendChild(skillRow(sk, "me", true)); });
-    groupHead(pane, "Built-in", "", "Comes with Pollie.", "", null);
-    (d.builtin || []).forEach(function (sk) { pane.appendChild(skillRow(sk, "builtin", false)); });
-    if (fs.error) paneNote(pane, fs.error);
-  }
 
   // ---------- add-skill sheet
   var skPayload = null, skDest = "me";  // {text} or {zip, name}; save to "me" (this Mac) or "file" (the Figma file)
@@ -1617,11 +2220,29 @@
       });
     });
   }
-  function closeHistory() { $("history").classList.remove("open"); $("scrim").classList.remove("open"); setTimeout(function () { if (!$("history").classList.contains("open")) setDrawerTab("chats"); }, 250); }
+  function closeHistory() { if (ed) closeEditor(); $("history").classList.remove("open"); $("scrim").classList.remove("open"); setTimeout(function () { if (!$("history").classList.contains("open")) setDrawerTab("chats"); }, 250); }
   $("scrim").onclick = closeHistory;
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("history").classList.contains("open")) closeHistory(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("history").classList.contains("open")) { if (ed) closeEditor(); else closeHistory(); } });
   $("historyBtn").onclick = function () { if ($("history").classList.contains("open")) closeHistory(); else openHistory(); };
-  $("newFromList").onclick = function () { newConversation(); };
+  $("newFromList").onclick = function (e) { if (drawerTab === "guidance") { e.stopPropagation(); return gAddMenu(this); } newConversation(); };
+  function gAddMenu(btn) {
+    var old = $("gAddMenu"); if (old) { old.remove(); return; }
+    var m = gEl("div"); m.id = "gAddMenu";
+    var edit = !!(gData && gData.fs && gData.fs.canEdit && !gData.fs.error), hasRules = !!(gData && gData.rules && gData.rules.source);
+    function close() { m.remove(); document.removeEventListener("click", outside, true); }
+    function outside(e) { if (!m.contains(e.target)) close(); }
+    function row(icon, label, opts, one) {
+      var r = gEl("div", "gm" + (one ? " one" : "")); r.appendChild(gIcon(icon)); r.appendChild(gEl("b", "", label));
+      if (one) r.onclick = function () { close(); one(); };
+      opts.forEach(function (o) { var b = gEl("button", "", o[0]); b.type = "button"; b.disabled = !!o[2]; b.onclick = function () { close(); o[1](); }; r.appendChild(b); });
+      m.appendChild(r);
+    }
+    if (hasRules) row("§", "Team rule", [], function () { addInline(gHeads["Team rules"], "rule-name", newRule); });
+    row("✦", "Skill", [["This file", function () { openSkillSheet("file"); }, !edit], ["Only me", function () { openSkillSheet("me"); }]]);
+    row("●", "Memory", [["This file", function () { addNote(gHeads["Skills & memory"], "file"); }, !edit], ["Only me", function () { addNote(gHeads["Skills & memory"], "me"); }]]);
+    m.style.top = (btn.offsetTop + btn.offsetHeight + 4) + "px";  // inside the drawer, so it moves with it
+    $("history").appendChild(m); setTimeout(function () { document.addEventListener("click", outside, true); });
+  }
   $("historyBack").onclick = closeHistory;
 
   function renderConversation(conv) {
@@ -1650,6 +2271,7 @@
           else if (it.kind === "meta") meta = it;
           else if (it.kind === "ask") { lastText = null; logEl.appendChild(askCard(it, false)); }
           else if (it.kind === "memory") { lastText = null; memoryChip(it, false); }
+          else if (it.kind === "guidance") { lastText = null; logEl.appendChild(guidanceCard(it)); }
         });
         finishWork(w, meta && meta.ms ? (meta.ms / 1000).toFixed(1) : null, meta && meta.error);
       }
@@ -1659,7 +2281,7 @@
 
   function connect() {
     var es = new EventSource(api("/events"));
-    es.onopen = function () { connected = true; everConnected = true; setStatus(); refreshComments(); loadModels(); obConnected();
+    es.onopen = function () { connected = true; everConnected = true; setStatus(); refreshComments(); loadModels(); obConnected(); loadAccess();
       warmed = {}; if (activeTab) warmUp(activeTab.id); };
     es.onerror = function () {
       connected = false; setStatus();
@@ -1673,6 +2295,7 @@
     es.onmessage = function (ev) {
       var e = JSON.parse(ev.data);
       if (e.type === "client") { clientId = e.id; return; }
+      if (e.type === "figma_access") { setAccess(e.state, true); return; }
       if (e.type === "convs") {
         var live = {};
         (e.running || []).forEach(function (h) { live[h.agent] = true; ensureTab(h.agent); withTab(tabs[h.agent], function () { handleEvent(h); }); });
@@ -1746,6 +2369,7 @@
         if (ac && !ac.classList.contains("done")) { ac.dataset.expired = "1"; ac.querySelector(".st").textContent = "Pick one to answer in a new message"; }
       }
       else if (e.type === "memory") { current = null; memoryChip(e, true); }
+      else if (e.type === "guidance") { if (e.diff) { current = null; logEl.appendChild(guidanceCard(e)); scroll(); } else updateGuidanceCard(e.id, e.state); }
       else if (e.type === "exec") { execInFigma(e.id, e.op, e.args); }
       else if (e.type === "done") {
         expireAsks();
@@ -1837,6 +2461,55 @@
     $("runBadge").dataset.kind = ""; $("miniIcon").dataset.kind = "";  // redraw running flowers in the new colour
     setStatus();
   }
+  // ---------- Figma access (personal access token for comments and other files)
+  var accessState = null, chipDismissed = false;
+  var ACCESS_LABEL = { active: "Active", expired: "Expired", invalid: "Not valid", missing: "Not set", unknown: "Can't check" };
+  function setAccess(state, live) {
+    accessState = state || "unknown";
+    var st = $("accessState");
+    st.className = accessState;
+    $("accessLabel").textContent = ACCESS_LABEL[accessState] || accessState;
+    $("accessBtn").textContent = accessState === "missing" ? "Set up" : "Change";
+    $("accessRemove").style.visibility = accessState === "missing" ? "hidden" : "visible";
+    var bad = accessState === "expired" || accessState === "invalid" || (accessState === "missing" && live && busy);
+    if (accessState === "active") chipDismissed = false;
+    $("accessChipText").textContent = accessState === "missing" ? "⚠ Figma access not set up" :
+      accessState === "invalid" ? "⚠ Figma access not valid" : "⚠ Figma access expired";
+    $("accessChipBtn").textContent = accessState === "missing" ? "Set up" : "Update";
+    $("accessChip").classList.toggle("on", bad && !chipDismissed);
+  }
+  function loadAccess() {
+    fetch(api("/figma-access")).then(function (r) { return r.json(); }).then(function (d) { setAccess(d.state, false); }).catch(function () {});
+  }
+  function accessMsg(text, cls) { var m = $("accessMsg"); m.textContent = text || ""; m.className = cls || ""; }
+  function openAccess() {
+    $("accessTok").value = ""; $("accessSave").disabled = true;
+    accessMsg(accessState === "expired" ? "Your token has expired. Paste a new one." :
+              accessState === "invalid" ? "The saved token isn't valid. Paste a new one." : "", accessState === "expired" || accessState === "invalid" ? "err" : "");
+    $("accessWrap").classList.add("on");
+    setTimeout(function () { $("accessTok").focus(); }, 30);
+  }
+  function closeAccess() { $("accessWrap").classList.remove("on"); $("accessTok").value = ""; }
+  $("accessBtn").onclick = openAccess;
+  $("accessChipBtn").onclick = openAccess;
+  $("accessChipX").onclick = function () { chipDismissed = true; $("accessChip").classList.remove("on"); };
+  $("accessCancel").onclick = closeAccess;
+  $("accessWrap").onclick = function (e) { if (e.target === this) closeAccess(); };
+  $("accessOpen").onclick = function () { parent.postMessage({ pluginMessage: { type: "open-url", url: "https://www.figma.com/settings" } }, "*"); };
+  $("accessTok").oninput = function () { $("accessSave").disabled = this.value.trim().length < 20; if ($("accessMsg").className !== "ok") accessMsg(""); };
+  $("accessTok").onkeydown = function (e) { if (e.key === "Enter" && !$("accessSave").disabled) $("accessSave").click(); if (e.key === "Escape") closeAccess(); };
+  $("accessSave").onclick = function () {
+    var b = this; b.disabled = true; accessMsg("Checking with Figma…");
+    post("/figma-access", { token: $("accessTok").value.trim() }).then(function (d) {
+      if (!d.ok) { accessMsg(d.error || "Couldn't save.", "err"); b.disabled = false; return; }
+      accessMsg("✓ Works" + (d.note || ""), "ok"); setAccess("active", false);
+      setTimeout(closeAccess, 700);
+    }).catch(function () { accessMsg("Couldn't reach Pollie's bridge.", "err"); b.disabled = false; });
+  };
+  $("accessRemove").onclick = function () {
+    post("/figma-access/remove", {}).then(function (d) { setAccess(d.state, false); closeAccess(); }).catch(function () {});
+  };
+
   function paintGardenBar() {
     $("gswatches").innerHTML = "";
     ["colorful"].concat(GARDEN_SWATCHES).forEach(function (c) {  // first: every errand its own colour

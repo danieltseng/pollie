@@ -32,6 +32,14 @@ PORT="${FIGMA_AGENT_PORT:-3055}"
 mkdir -p "$DEST" "$USER_HOME/Library/LaunchAgents" "$USER_HOME/Library/Logs"
 cp "$SRC/bridge/bridge.py" "$SRC/bridge/system_prompt.md" "$DEST/"
 rm -rf "$DEST/skills" && cp -R "$SRC/bridge/skills" "$DEST/skills"
+# Edits made in Pollie's Guidance tab that macOS kept the background bridge from writing into the rules folder are
+# copied there now (this script runs with Terminal's access to Desktop), before the copy below is replaced.
+if [ -d "$DEST/team-rules" ] && ! /usr/bin/python3 "$DEST/bridge.py" --flush-rules >/dev/null; then
+  KEEP="$DEST/team-rules.unsynced-$(date +%Y%m%d-%H%M%S)"
+  cp -R "$DEST/team-rules" "$KEEP"
+  echo "⚠️  Some rule edits made in Pollie couldn't be copied into your rules folder (it changed too, or can't be written)."
+  echo "   Kept them in: $KEEP  (and as *.pollie-unsynced next to the rule files, when the folder is writable)"
+fi
 if [ -n "$RULES" ]; then
   :
 elif [ -f "$DEST/rules-path" ] && [ -d "$(cat "$DEST/rules-path")" ]; then

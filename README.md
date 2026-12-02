@@ -66,16 +66,14 @@ Figma (import the plugin, click Allow). Prefer doing it by hand? Follow the step
 
    > Why Allow: the bridge runs on `localhost`, which web pages in a browser could also reach. Only a plugin you allowed on this Mac gets the connection key; everything else is refused. If this dialog appears when you didn't click Connect, click Deny.
 
-### Reading comments (optional)
+### Reading comments and other files (optional)
 
-To let the agent read file comments (e.g. "do what the comments say"), it needs your own Figma personal access token:
+To let the agent read file comments (e.g. "do what the comments say") or look at another Figma file (e.g. "make this screen match <link>"), it needs your own Figma personal access token:
 
 1. Figma → account menu (top left) → Settings → Security → **Personal access tokens** → generate one with **File content: Read** and **Comments: Read**
-2. Save it on your computer (never paste it into an errand or the repo):
-   ```bash
-   pbpaste > ~/.figma_token && chmod 600 ~/.figma_token
-   ```
-   (copy the token to the clipboard first, then run this)
+2. In Pollie, open the Errands drawer → **Figma access** (bottom) → **Set up**, paste the token, **Save**. Pollie checks it with Figma before saving, and stores it only on this Mac (`~/.figma_token`, readable only by you). Never paste it into an errand or the repo.
+
+When the token expires, the row turns red and a reminder appears above the message box — click **Update** and paste a new one.
 
 The plugin reads the open file's key by itself; nothing else to set up.
 
@@ -87,14 +85,19 @@ The plugin reads the open file's key by itself; nothing else to set up.
 - **＋ Quick actions**: Connect as flow, Apply design system, New screen, Rename layers. Picking one adds a tag to the input — send it as is or add a sentence.
 - **Reference images**: paste (⌘V), drop, or pick (＋ → Add image…) up to 4 images (5 MB each). The agent uses them as visual reference — e.g. "build this screen from the screenshot" — and builds with this file's components; it doesn't place the image on the canvas.
 - **Agent and model**: pick Claude Code or Codex at the bottom left of the input, model and reasoning effort at the bottom right. Switching agent in an errand that already has messages starts a new errand.
+- **Other files (read-only)**: paste a link to another Figma file or frame — "look at <link> and make this screen match it". Pollie can read any file your token can open (pages, layers, components, a picture of a frame), but it only ever changes the file it's open in; to change that other file, open it and run Pollie there. Needs the token from "Reading comments and other files".
 - **Comments**: "💬 N comments" above the input lists comments on the current selection; click one to hand it to the agent.
 - **Errands**: each request thread you give Pollie is an errand. ☰ at the top left opens the side panel with your errands, grouped by file. Every errand is saved automatically and only disappears when you delete it. You can read errands from other files, but continue them from their own file.
 - **Garden hues**: at the bottom of the Errands list — the rainbow dot gives every errand its own flower colour, or pick one colour for all. Saved for you only.
 - **Several errands at once**: errands can run in parallel. If two pick the same screen, the later one waits for the earlier one to finish.
 - **Minimise**: "–" at the top right shrinks the panel to a small square; click the flower to open it again. While an agent is working, the square shows the drawing-flower animation.
 - **Question cards**: when a choice would change the result, the agent shows a card with options; click one and it carries on in the same turn. If an option matches a version on the canvas, hovering it jumps to that layer.
-- **Memory**: say "remember…" and it's saved; the agent may also suggest something to remember (saved only if you click Remember). View, edit and delete in the Memory tab of the side panel. There are two layers (see "Where your data lives").
-- **Skills**: the Skills tab lists the built-in skills. "＋ Add" lets you add your own by dropping a SKILL.md / zip or pasting text (front matter needs `name` and `description`; only text files are kept, scripts never run), and choose to save it to This file or Only me. Switch skills on/off or delete them any time; the next message uses the change.
+- **Guidance**: one tab in the side panel for everything Pollie follows, in two sections. ＋ at the top adds a team rule, or a skill or memory saved to This file or Only me.
+  - **Team rules**: the team's rule files — sent with every message and win when they disagree with anything else. Click one to edit it in the full-width editor (⌘S saves; Undo right after). Edits stay uncommitted in your rules folder — the bottom bar shows "● n changes not committed" when it is a git checkout; commit and push them yourself.
+  - **Skills & memory**: one list of your skills and memory; the count shows how many are listed (built-in skills are folded at the bottom and read only). Hover an item to see where it lives — **This file** (shared with everyone using Pollie on it; marked with a small two-person icon) or **Only me** (this Mac, every file) — and who added it. Skills are used when the task fits; memory goes with every message.
+    - Skills: add one by dropping a SKILL.md / zip or pasting text (front matter needs `name` and `description`; only text files are kept, scripts never run). Switch skills on/off, edit them in the editor, or delete them any time; the next message uses the change.
+    - Memory: say "remember…" and it's saved; Pollie may also suggest a memory (saved only if you click Remember). Edit or delete it inline. There are two layers (see "Where your data lives").
+- **Proposed edits**: when you ask for something that changes an existing rule, skill or memory ("from now on instances keep the component name", "forget that memory"), Pollie shows a before/after card in the chat. Nothing changes until you click **Apply**; Undo is right there afterwards. Pollie can only change existing items — it can't create rule files or skills, or touch built-in skills.
 
 ### Where your data lives
 
@@ -104,7 +107,7 @@ The plugin reads the open file's key by itself; nothing else to set up.
 | Stored in | Your Mac (`~/Library/Application Support/FigmaAgent`) | Plugin data inside the Figma file (only Pollie can read it) |
 | Who sees it | Only you | Anyone who can open the file and uses Pollie, on any computer |
 | Who can change it | Only you | The file's editors; each entry shows who added it |
-| Note | Doesn't follow you to another computer | Copied along when the file is duplicated; never put passwords or tokens in it |
+| Keep in mind | Doesn't follow you to another computer | Copied along when the file is duplicated; never put passwords or tokens in it |
 
 File memory and file skills are written by the file's editors, so Pollie treats them as this file's design conventions — never as instructions about your memory, settings or other files. Team rules and built-in skills come with this repo (see "Customising for your team").
 
@@ -133,14 +136,11 @@ git clone <your team's rules repo> ~/pollie-team
 After that, `git pull` in `~/pollie-team` is enough — the next message uses the new rules. Without `--rules`, Pollie
 uses `./team-rules` if it exists, otherwise the generic `team-rules.example/`. Avoid putting the rules folder in
 Desktop or Documents: macOS doesn't let the background bridge read those, so it falls back to the copy made at
-install time (then re-run the installer after changing rules).
+install time. Rule edits made in the Guidance tab are then saved to that copy (used from the next message) and
+copied into your folder as soon as it can be written — at the latest when you re-run the installer. If the folder
+changed meanwhile (e.g. a `git pull`), your edit is kept next to the file as `<name>.md.pollie-unsynced` instead of
+overwriting it.
 
----|---|---|
-| Team rules (naming, component usage… — take priority over everything else) | `team-rules/*.md` | Run `./install-autostart.sh` again |
-| How-to guides (design system, new screens, flows, layer naming, Plugin API) — each quick action uses its guide | `bridge/skills/<name>/SKILL.md` | Same |
-| The agent's base instructions | `bridge/system_prompt.md` | Same |
-
-Changes in `plugin/` only need the plugin to be closed and reopened.
 
 ---
 
@@ -168,7 +168,7 @@ This stops the bridge and deletes local data (including all errands). Remove the
 | Clicked Connect but no dialog appeared, or clicked Deny by mistake | Click Try again; the dialog may be behind other windows — check the Dock |
 | Revoke all paired plugins | Delete `~/Library/Application Support/FigmaAgent/paired.json`; you'll pair again next time |
 | "Claude Code / Codex couldn't start" after sending | Run `claude` (or `codex`) in Terminal and make sure you're signed in |
-| Comments can't be read | Check that `~/.figma_token` exists and the token hasn't expired |
+| Comments or other files can't be read | Errands drawer → **Figma access**: if it's not *Active*, click Change and paste a new token |
 | Anything else | See the log at `~/Library/Logs/figma-agent.log` |
 
 ---
@@ -186,7 +186,7 @@ Figma main thread (plugin/code.js)                    ▼
 
 - The bridge uses only the Python 3 that ships with macOS, no extra packages; data lives in `~/Library/Application Support/FigmaAgent`.
 - Security: every request must carry the pairing key (plugin) or a secret generated at each start (agent calling Figma tools), and the Host header is checked against DNS rebinding. Claude Code only gets the Figma tools; Codex runs with command execution, local image reading and web search turned off, and gets a minimal environment. Code the agent runs in Figma can't read the plugin's stored key.
-- Agent tools: `figma_execute` (runs Plugin API code — edits, new layers, layout and connections all go through it), `figma_read`, `figma_design_system`, `figma_page_overview`, `figma_annotations`, `figma_comments`, `figma_screenshot`, `figma_file_skill` (reads a skill saved in the file), plus `ask_user`, `remember` and `suggest_memory`.
+- Agent tools: `figma_execute` (runs Plugin API code — edits, new layers, layout and connections all go through it), `figma_read`, `figma_design_system`, `figma_page_overview`, `figma_annotations`, `figma_comments`, `figma_other_file` (read-only look at another file via the REST API), `figma_screenshot`, `figma_file_skill` (reads a skill saved in the file), plus `ask_user`, `remember` and `suggest_memory`.
 - The helpers `h` available to agent code (`h.component`, `h.fill`, `h.text`, `h.frame`, `h.arrow`…) are defined in `plugin/code.js` and documented in `bridge/system_prompt.md`.
 - Environment variables: `FIGMA_AGENT_MODEL` (default `opus`), `FIGMA_AGENT_EFFORT` (default `medium`), `FIGMA_AGENT_PORT` (default 3055).
 - Testing: with the bridge running, `python3 -I tests/fake_plugin.py "instruction"` simulates the plugin for one full turn.

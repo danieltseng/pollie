@@ -420,6 +420,8 @@ function fsMemoryAdd(text, src) {
   fsWrite("pollie.memory", m);
   return item;
 }
+function fsNorm(t) { return String(t || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+
 function fsApply(msg) {  // panel edits to file memory / file skills
   var m, s, i;
   if (msg.op === "mem-add") fsMemoryAdd(msg.text, msg.src);
@@ -437,8 +439,36 @@ function fsApply(msg) {  // panel edits to file memory / file skills
     fsWrite("pollie.memory", m);
     return { moved: moved };
   }
-  else if (msg.op === "mem-update") { m = fsMemory(); m.forEach(function (x) { if (x.id === msg.id && String(msg.text || "").trim()) x.text = String(msg.text).trim().slice(0, 300); }); fsWrite("pollie.memory", m); }
-  else if (msg.op === "mem-delete") { fsWrite("pollie.memory", fsMemory().filter(function (x) { return x.id !== msg.id; })); }
+  else if (msg.op === "mem-update" || msg.op === "mem-delete") {
+    // by id (the panel's own edits) or by the note's exact old text `base` (an applied Pollie proposal);
+    // with a base, the note must still read exactly that, so a stale proposal never overwrites a newer edit
+    m = fsMemory();
+    var hit = m.filter(function (x) { return msg.id ? x.id === msg.id : fsNorm(x.text) === fsNorm(msg.base); })[0];
+    if (msg.base !== undefined && (!hit || fsNorm(hit.text) !== fsNorm(msg.base))) throw new Error("changed");
+    if (!hit) return;
+    if (msg.op === "mem-delete") m = m.filter(function (x) { return x !== hit; });
+    else if (String(msg.text || "").trim()) hit.text = String(msg.text).trim().slice(0, 300);
+    fsWrite("pollie.memory", m);
+  }
+  else if (msg.op === "skill-read") {
+    if (!FS_SKILL_NAME.test(String(msg.name || ""))) throw new Error("Invalid skill name");
+    if (!fsSkills().some(function (x) { return x.name === msg.name; })) throw new Error("No skill named " + msg.name + " in this file.");
+    return { name: msg.name, text: figma.root.getPluginData("pollie.skill:" + msg.name) };
+  }
+  else if (msg.op === "skill-update") {  // keeps on/off and author; base = the text it was read as
+    var nm = String(msg.name || ""), tx = String(msg.text || "");
+    if (!FS_SKILL_NAME.test(nm)) throw new Error("Invalid skill name");
+    if (fsBytes(tx) > FS_SKILL_MAX) throw new Error("The skill is too large to store in the file (max 50 KB).");
+    s = fsSkills();
+    var sk = s.filter(function (x) { return x.name === nm; })[0];
+    if (!sk) throw new Error("No skill named " + nm + " in this file.");
+    if (msg.base !== undefined && figma.root.getPluginData("pollie.skill:" + nm) !== String(msg.base)) throw new Error("changed");
+    try { figma.root.setPluginData("pollie.skill:" + nm, tx); }
+    catch (e) { throw new Error("Couldn't save the skill in this file (it may be too large, or you need edit access)."); }
+    if (msg.description !== undefined) sk.description = String(msg.description || "").slice(0, 400);
+    sk.at = Date.now();
+    fsWrite("pollie.skills", s);
+  }
   else if (msg.op === "skill-add") {
     var name = String(msg.name || ""), text = String(msg.text || "");
     if (!FS_SKILL_NAME.test(name)) throw new Error("Invalid skill name");
@@ -1053,6 +1083,10 @@ async function runOp(op, args) {
     var it = fsMemoryAdd(args.text, args.src);
     return { saved: !!it };
   }
+  if (op === "file_skill_raw") {  // the bridge reads a skill (on or off) to show a proposed edit to it
+    if (!fsSkills().some(function (x) { return x.name === args.name; })) throw new Error("No skill named " + args.name + " in this file.");
+    return { name: args.name, text: figma.root.getPluginData("pollie.skill:" + args.name) };
+  }
   if (op === "file_skill_text") {
     var meta = fsSkills().filter(function (x) { return x.name === args.name && x.enabled; })[0];
     if (!meta) throw new Error("No enabled skill named " + args.name + " in this file.");
@@ -1146,6 +1180,10 @@ figma.ui.onmessage = async function (msg) {
   }
   if (msg.type === "set-pref" && msg.key === "gardenColors") {
     figma.clientStorage.setAsync("gardenColors", { mode: msg.value && msg.value.mode === "single" ? "single" : "colorful", color: String(msg.value && msg.value.color || "").slice(0, 20) }).catch(function () {});
+    return;
+  }
+  if (msg.type === "open-url") {
+    if (/^https:\/\/(www|help)\.figma\.com\//.test(String(msg.url || ""))) figma.openExternal(msg.url);
     return;
   }
   if (msg.type === "set-token") {
